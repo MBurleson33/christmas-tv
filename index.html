@@ -47,10 +47,7 @@
   #countdown .bg .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .bg[data-bg="cabin"]{background:linear-gradient(#02060d 0%, #071426 45%, #0e2240 75%, #16304f 100%)}
   .bg[data-bg="bethlehem"]{background:linear-gradient(#05061a 0%, #141238 40%, #3a2550 70%, #8a4f4a 92%, #b0684e 100%)}
-  .bg[data-bg="candles"]{background:radial-gradient(ellipse 80% 60% at 50% 100%, #2a1608 0%, #120904 45%, #040201 100%)}
-  .bg[data-bg="twilight"]{background:linear-gradient(#0d1233 0%, #2c2f6b 35%, #7a5d93 58%, #e39b98 72%, #f6c2a0 76%)}
-  .cvig{background:radial-gradient(ellipse 90% 85% at 50% 60%, transparent 45%, rgba(0,0,0,.7) 100%)}
-  .evestar{position:absolute;left:24vw;top:22vh;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px rgba(255,240,220,.6)}
+  .bg[data-bg="wisemen"]{background:linear-gradient(#04051a 0%, #0f1236 38%, #2e2350 66%, #6e4258 86%, #8f5654 100%)}
   .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 4s ease-in-out infinite alternate}
   @keyframes tw{from{opacity:.15}to{opacity:.8}}
   .moon{position:absolute;left:14vw;top:17vh;width:5.5vw;height:5.5vw;border-radius:50%;
@@ -197,7 +194,7 @@ const CONFIG = {
   fireMessage: "Gather 'round",
   latitude: 35.4676, longitude: -97.5164,          // Oklahoma City (for weather)
   scenes: ["countdown"],
-  backgrounds: ["cabin", "bethlehem", "candles", "twilight"], // countdown backdrops, cycled in this order
+  backgrounds: ["cabin", "bethlehem", "wisemen"], // countdown backdrops, cycled in this order
   backgroundMinutes: 60,                            // how often the backdrop changes                            // which screens to show; add "advent", "fireplace" to rotate
   sceneSeconds: 40,                                 // how long each scene shows (only matters with 2+ scenes)
   photos: [],                                       // e.g. ["photos/1.jpg","photos/2.jpg"] — put files next to index.html
@@ -548,7 +545,7 @@ function renderStockings(){
 
 /* =====================================================================
    Countdown backdrops — one is chosen each hour and cross-fades in.
-   Preview any of them with ?bg=cabin | bethlehem | candles | twilight
+   Preview any of them with ?bg=cabin | bethlehem | wisemen
    ===================================================================== */
 const pineTree = (x, base, h, fill, snow) => {
   const w = h*.42; let d = '', sn = '';
@@ -612,80 +609,67 @@ function buildBethlehem(){
   return starField(rnd, 160, 70) + `<svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg>`;
 }
 
-function buildCandles(){
-  let seed = 21; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
-  const W = 1920, H = 1080;
+function buildWisemen(){
+  let seed = 3; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const W = 1920, H = 1080, ink = '#07040c';
   let g = `<defs>
-    <radialGradient id="kFlo" cx="50%" cy="75%" r="65%"><stop offset="0" stop-color="#fff6d8"/><stop offset=".5" stop-color="#ffc94d"/><stop offset="1" stop-color="#ff7417" stop-opacity="0"/></radialGradient>
-    <radialGradient id="kFli" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff1b8" stop-opacity=".6"/></radialGradient>
-    <radialGradient id="kHalo"><stop offset="0" stop-color="#ffc867" stop-opacity=".5"/><stop offset=".35" stop-color="#ffb24a" stop-opacity=".12"/><stop offset="1" stop-color="#ffb24a" stop-opacity="0"/></radialGradient>
-    <radialGradient id="kSpill"><stop offset="0" stop-color="#ff9d40" stop-opacity=".22"/><stop offset="1" stop-color="#ff9d40" stop-opacity="0"/></radialGradient>
-    <linearGradient id="kWax" x1="0" x2="1"><stop offset="0" stop-color="#8a7a63"/><stop offset=".3" stop-color="#f3e8d2"/><stop offset=".6" stop-color="#d9cbb0"/><stop offset="1" stop-color="#3b3226"/></linearGradient>
-    <linearGradient id="kWaxGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb060" stop-opacity=".7"/><stop offset=".4" stop-color="#ff8a3a" stop-opacity=".15"/><stop offset="1" stop-color="#ff8a3a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="wStar"><stop offset="0" stop-color="#fffef5"/><stop offset=".07" stop-color="#fff3cf" stop-opacity=".9"/><stop offset=".3" stop-color="#ffd890" stop-opacity=".22"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+    <linearGradient id="wDune1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2846"/><stop offset="1" stop-color="#21162c"/></linearGradient>
+    <linearGradient id="wDune2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1328"/><stop offset="1" stop-color="#120b19"/></linearGradient>
   </defs>`;
-  // warm room glow behind the candles
-  g += `<ellipse class="light" cx="960" cy="900" rx="1100" ry="520" fill="url(#kSpill)"/>`;
-  // pillar candles across the bottom
-  const C = [[430,170,58],[640,250,66],[860,140,54],[1080,300,70],[1290,200,60],[1500,120,52]];
-  C.forEach(([x,h,w],i)=>{
-    const base = 1000, top = base - h, rx = w/2, ry = w*.16;
-    g += `<path d="M${x-rx} ${top} V${base} A${rx} ${ry} 0 0 0 ${x+rx} ${base} V${top} Z" fill="url(#kWax)"/>
-      <path d="M${x-rx} ${top} V${top+h*.5} H${x+rx} V${top} Z" fill="url(#kWaxGlow)" style="mix-blend-mode:screen"/>
-      <ellipse cx="${x}" cy="${top}" rx="${rx}" ry="${ry}" fill="#f6ead2"/>
-      <ellipse cx="${x}" cy="${top+2}" rx="${rx-6}" ry="${ry-3}" fill="#ffd9a0" opacity=".55"/>
-      <path d="M${x} ${top} q1.5 -6 -.5 -12" stroke="#1b1410" stroke-width="2.4" fill="none"/>
-      <circle class="light" cx="${x}" cy="${top-30}" r="130" fill="url(#kHalo)"/>
-      <g class="flame f${(i%4)+1}">
-        <path d="M${x} ${top-62} C ${x+15} ${top-36}, ${x+12} ${top-10}, ${x} ${top-8} C ${x-12} ${top-10}, ${x-15} ${top-36}, ${x} ${top-62} Z" fill="url(#kFlo)"/>
-        <path d="M${x} ${top-44} C ${x+7} ${top-28}, ${x+6} ${top-14}, ${x} ${top-13} C ${x-6} ${top-14}, ${x-7} ${top-28}, ${x} ${top-44} Z" fill="url(#kFli)"/>
-        <ellipse cx="${x}" cy="${top-13}" rx="3.5" ry="4.5" fill="#5a8cff" opacity=".7"/></g>`;
-  });
-  // pine garland along the bottom edge
-  const greens = ['#050f09','#08170e','#0c2014','#11291a','#173320','#1f3f28'];
-  let nd = '';
-  for (let i=0;i<2600;i++){
-    const x = rnd()*W, y = 1010 + Math.pow(rnd(),.8)*90 - Math.sin(x/W*Math.PI*3)*10;
-    const a = (rnd()-.5)*2.6 - Math.PI/2, L = 12 + rnd()*16, c = greens[Math.floor(rnd()*greens.length)];
-    nd += `<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x+Math.cos(a)*L).toFixed(0)}" y2="${(y+Math.sin(a)*L).toFixed(0)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
-  }
-  for (let i=0;i<14;i++){ const x = 60 + rnd()*1800, y = 1030 + rnd()*30;
-    nd += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="7" fill="#7a0d16"/><circle cx="${(x+9).toFixed(0)}" cy="${(y-4).toFixed(0)}" r="6" fill="#5e0911"/><circle cx="${(x-2).toFixed(0)}" cy="${(y-3).toFixed(0)}" r="1.6" fill="#ffd9a8" opacity=".45"/>`; }
-  g += nd;
-  // soft warm bokeh in the dark
-  let bk = '';
-  for (let i=0;i<14;i++){ const sz = 3 + rnd()*6;
-    bk += `<div class="bokeh" style="left:${(rnd()*95).toFixed(1)}vw;top:${(rnd()*55).toFixed(1)}vh;width:${sz.toFixed(1)}vw;height:${sz.toFixed(1)}vw;opacity:${(.04+rnd()*.08).toFixed(2)};animation-duration:${(16+rnd()*14).toFixed(0)}s"></div>`; }
-  return `<div class="layer">${bk}</div><svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg><div class="layer cvig"></div>`;
+  // star over the far town, beam falling to it
+  const sx = 1540, sy = 300;
+  g += `<path d="M${sx-5} ${sy} L${sx-55} 800 L${sx+55} 800 L${sx+5} ${sy} Z" fill="url(#wRay)" opacity=".3"/>
+    <g class="light"><circle cx="${sx}" cy="${sy}" r="220" fill="url(#wStar)"/>
+    <path d="M${sx} ${sy-130} L${sx+4} ${sy-4} L${sx+130} ${sy} L${sx+4} ${sy+4} L${sx} ${sy+230} L${sx-4} ${sy+4} L${sx-130} ${sy} L${sx-4} ${sy-4} Z" fill="#fffbe8" opacity=".85"/>
+    <path d="M${sx} ${sy-50} L${sx+3} ${sy-3} L${sx+50} ${sy} L${sx+3} ${sy+3} L${sx} ${sy+50} L${sx-3} ${sy+3} L${sx-50} ${sy} L${sx-3} ${sy-3} Z" fill="#fff" transform="rotate(45 ${sx} ${sy})" opacity=".6"/>
+    <circle cx="${sx}" cy="${sy}" r="8" fill="#fff"/></g>`;
+  // far dunes + tiny distant town under the star
+  g += `<path d="M0 ${H} L0 790 C 350 760, 700 800, 1050 780 S 1650 770, ${W} 790 L${W} ${H} Z" fill="url(#wDune1)"/>`;
+  let town = ''; let tx = 1440;
+  while (tx < 1650){ const w = 14 + rnd()*22, h = 10 + rnd()*22;
+    town += `<rect x="${tx.toFixed(0)}" y="${(782-h).toFixed(0)}" width="${w.toFixed(0)}" height="${(h+12).toFixed(0)}" fill="#1a1024"/>`;
+    if (rnd()<.4) town += `<rect class="win" x="${(tx+w/2-2).toFixed(0)}" y="${(782-h+5).toFixed(0)}" width="4" height="5" fill="#ffc369"/>`;
+    tx += w + 2; }
+  g += town;
+  // caravan dune
+  const crest = x => 860 - 70*Math.sin((x+200)/W*Math.PI) ;
+  let d = `M0 ${H} L0 ${crest(0)}`; for (let x=0;x<=W;x+=40) d += ` L${x} ${crest(x).toFixed(1)}`;
+  g += `<path d="${d} L${W} ${H} Z" fill="url(#wDune2)"/><path d="${d.replace(`M0 ${H} L`,'M')}" fill="none" stroke="#6a4c72" stroke-width="2" opacity=".55"/>`;
+  g += `<path d="M0 ${H} L0 980 C 500 930, 1000 1000, 1400 960 S 1800 940, ${W} 950 L${W} ${H} Z" fill="#0b0710"/>
+        <path d="M0 980 C 500 930, 1000 1000, 1400 960 S 1800 940, ${W} 950" fill="none" stroke="#4a3452" stroke-width="2" opacity=".5"/>`;
+
+  // camel + rider silhouette, facing right, feet at (0,0)
+  const camel = (x, s, stride, crown, gift) => {
+    const y = crest(x+110*s) + 4;
+    const L = stride;   // leg swing
+    return `<g transform="translate(${x} ${y.toFixed(1)}) scale(${s})" fill="${ink}" stroke="${ink}">
+      <path stroke="none" d="M20 -118 C 25 -140, 45 -160, 65 -172 C 80 -180, 95 -176, 105 -160 C 112 -148, 120 -140, 135 -138 C 145 -137, 150 -145, 155 -160 C 160 -178, 168 -192, 182 -194 C 192 -195, 200 -190, 206 -184 C 210 -180, 208 -174, 200 -173 C 192 -172, 186 -172, 182 -168 C 176 -158, 172 -140, 165 -122 C 160 -110, 150 -100, 138 -96 C 115 -90, 70 -90, 45 -96 C 32 -100, 22 -106, 20 -118 Z"/>
+      <path d="M22 -114 Q 10 -100 15 -78" fill="none" stroke-width="4" stroke-linecap="round"/>
+      <g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M48 -100 L${44-L} -50 L${40-L*1.6} -2"/><path d="M58 -100 L${62+L} -50 L${58+L*1.6} -2"/>
+        <path d="M140 -100 L${146+L} -50 L${150+L*1.6} -2"/><path d="M130 -100 L${126-L} -52 L${120-L*1.6} -2"/>
+      </g>
+      <path stroke="none" d="M58 -168 L104 -166 L108 -136 L56 -138 Z"/>
+      <path stroke="none" d="M86 -170 L97 -140 L104 -142 L95 -170 Z"/>
+      <path stroke="none" d="M66 -170 L73 -214 Q 82 -222 92 -214 L100 -170 Z"/>
+      <circle stroke="none" cx="83" cy="-226" r="8.5"/>
+      ${crown === 'crown' ? `<path stroke="none" d="M74 -231 L75 -243 L79 -236 L83 -246 L87 -236 L91 -243 L92 -231 Z"/>`
+        : crown === 'turban' ? `<ellipse stroke="none" cx="83" cy="-234" rx="11" ry="7"/><circle stroke="none" cx="83" cy="-242" r="3"/>`
+        : `<path stroke="none" d="M73 -230 Q 83 -258 93 -230 Z"/>`}
+      ${gift ? `<rect stroke="none" x="96" y="-206" width="13" height="11"/><path d="M92 -200 L98 -200" stroke-width="5" stroke-linecap="round"/>`
+             : `<path d="M90 -204 L118 -228" stroke-width="4" stroke-linecap="round"/><path d="M118 -228 L124 -278" stroke-width="3" stroke-linecap="round"/>`}
+    </g>`;
+  };
+  g += camel(110, .74, 6, 'turban', false) + camel(320, .8, -5, 'crown', true) + camel(530, .74, 4, 'pointed', true);
+  // faint footprint trail behind the caravan
+  for (let x=0; x<100; x+=18) g += `<ellipse cx="${x}" cy="${(crest(x)+10).toFixed(0)}" rx="5" ry="1.6" fill="#2c1f38" opacity=".8"/>`;
+  return starField(rnd, 170, 65) + `<svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg>`;
 }
 
-function buildTwilight(){
-  let seed = 5; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
-  const W = 1920, H = 1080;
-  let g = `<defs>
-    <linearGradient id="tLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a7a0" stop-opacity=".55"/><stop offset=".4" stop-color="#5d5d95" stop-opacity=".5"/><stop offset="1" stop-color="#1b2347"/></linearGradient>
-    <linearGradient id="tSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8d4ea"/><stop offset="1" stop-color="#8d8fb8"/></linearGradient>
-    <radialGradient id="tSun"><stop offset="0" stop-color="#ffd2a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffd2a8" stop-opacity="0"/></radialGradient>
-  </defs>`;
-  g += `<ellipse cx="960" cy="760" rx="900" ry="200" fill="url(#tSun)"/>`;
-  // mountains
-  g += `<g transform="translate(0 158) scale(1 .8)"><path d="M0 760 L180 600 L300 680 L470 520 L640 690 L760 620 L900 720 L1080 560 L1240 700 L1380 610 L1560 720 L1700 590 L1920 730 L1920 790 L0 790 Z" fill="#4b4a7c" opacity=".85"/>
-        <path d="M470 520 L520 575 L495 570 L470 600 L440 560 Z M1080 560 L1130 620 L1100 612 L1075 640 L1040 600 Z M1700 590 L1745 640 L1715 632 L1690 655 L1660 620 Z" fill="#e6dff3" opacity=".7"/></g>`;
-  // lake + reflection of mountains
-  g += `<rect x="0" y="790" width="${W}" height="${H-790}" fill="url(#tLake)"/>
-        <path transform="translate(0 158) scale(1 .8)" d="M0 790 L180 900 L300 850 L470 950 L640 845 L760 885 L900 830 L1080 930 L1240 840 L1380 895 L1560 830 L1700 910 L1920 820 L1920 790 Z" fill="#4b4a7c" opacity=".3"/>`;
-  for (let i=0;i<10;i++){ const y = 820 + i*24 + rnd()*10; g += `<rect x="${(rnd()*1400).toFixed(0)}" y="${y.toFixed(0)}" width="${(200+rnd()*400).toFixed(0)}" height="2" fill="#ffd8c8" opacity="${(.08+rnd()*.12).toFixed(2)}"/>`; }
-  // shores + pines on both sides
-  g += `<path d="M0 ${H} L0 780 C 200 770, 420 820, 560 870 C 640 900, 620 1000, 700 ${H} Z" fill="url(#tSnow)"/>
-        <path d="M${W} ${H} L${W} 790 C 1700 790, 1500 840, 1400 900 C 1320 950, 1340 1020, 1260 ${H} Z" fill="url(#tSnow)"/>`;
-  let t = '';
-  for (let x=-20; x<520; x+=30+rnd()*40) t += pineTree(x, 800 + x*.12 + rnd()*20, 180+rnd()*180, '#141633', 'rgba(230,225,245,.22)');
-  for (let x=1440; x<W+20; x+=30+rnd()*40) t += pineTree(x, 830 - (x-1440)*.06 + rnd()*20, 180+rnd()*200, '#141633', 'rgba(230,225,245,.22)');
-  g += t + pineTree(80, 1120, 640, '#0b0c22', 'rgba(230,225,245,.2)') + pineTree(1850, 1130, 680, '#0b0c22', 'rgba(230,225,245,.2)');
-  return starField(rnd, 50, 30) + `<div class="evestar"></div><svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg>`;
-}
-
-const BACKDROPS = { cabin: null, bethlehem: buildBethlehem, candles: buildCandles, twilight: buildTwilight };
-const SNOWY = { cabin: true, twilight: true };
+const BACKDROPS = { cabin: null, bethlehem: buildBethlehem, wisemen: buildWisemen };
+const SNOWY = { cabin: true };
 let currentBg = null;
 function pickBackdrop(){
   const list = (CONFIG.backgrounds || ['cabin']).filter(b => b in BACKDROPS);
