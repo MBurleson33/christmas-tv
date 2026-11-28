@@ -46,7 +46,13 @@
   #countdown .bg.on{opacity:1}
   #countdown .bg .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .bg[data-bg="cabin"]{background:linear-gradient(#02060d 0%, #071426 45%, #0e2240 75%, #16304f 100%)}
-  .bg[data-bg="bethlehem"]{background:linear-gradient(#05061a 0%, #141238 40%, #3a2550 70%, #8a4f4a 92%, #b0684e 100%)}
+  .bg[data-bg="cozy"]{background:#140b07}
+  .wsnow{animation:wsnow 8s linear infinite}
+  @keyframes wsnow{from{transform:translate(0,0)}to{transform:translate(12px,430px)}}
+  .lick{transform-box:fill-box;transform-origin:50% 100%;animation:lick 1.2s ease-in-out infinite alternate}
+  @keyframes lick{0%{transform:scale(1,1) skewX(0)}30%{transform:scale(.9,1.12) skewX(4deg)}60%{transform:scale(1.06,.92) skewX(-3deg)}100%{transform:scale(.96,1.06) skewX(2deg)}}
+  .twk{animation:twinkle 3s ease-in-out infinite alternate}
+  .sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
   .bg[data-bg="wisemen"]{background:linear-gradient(#04051a 0%, #0f1236 38%, #2e2350 66%, #6e4258 86%, #8f5654 100%)}
   .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 4s ease-in-out infinite alternate}
   @keyframes tw{from{opacity:.15}to{opacity:.8}}
@@ -194,7 +200,7 @@ const CONFIG = {
   fireMessage: "Gather 'round",
   latitude: 35.4676, longitude: -97.5164,          // Oklahoma City (for weather)
   scenes: ["countdown"],
-  backgrounds: ["cabin", "bethlehem", "wisemen"], // countdown backdrops, cycled in this order
+  backgrounds: ["cabin", "cozy", "wisemen"], // countdown backdrops, cycled in this order
   backgroundMinutes: 60,                            // how often the backdrop changes                            // which screens to show; add "advent", "fireplace" to rotate
   sceneSeconds: 40,                                 // how long each scene shows (only matters with 2+ scenes)
   photos: [],                                       // e.g. ["photos/1.jpg","photos/2.jpg"] — put files next to index.html
@@ -545,7 +551,7 @@ function renderStockings(){
 
 /* =====================================================================
    Countdown backdrops — one is chosen each hour and cross-fades in.
-   Preview any of them with ?bg=cabin | bethlehem | wisemen
+   Preview any of them with ?bg=cabin | cozy | wisemen
    ===================================================================== */
 const pineTree = (x, base, h, fill, snow) => {
   const w = h*.42; let d = '', sn = '';
@@ -564,49 +570,117 @@ const starField = (rnd, n, maxTop) => {
   return `<div class="layer">${st}</div>`;
 };
 
-function buildBethlehem(){
-  let seed = 11; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+function buildCozy(){
+  let seed = 17; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const W = 1920, H = 1080;
   let g = `<defs>
-    <radialGradient id="bStar"><stop offset="0" stop-color="#fffef5"/><stop offset=".08" stop-color="#fff3cf" stop-opacity=".9"/><stop offset=".3" stop-color="#ffd890" stop-opacity=".25"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient>
-    <linearGradient id="bRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
-    <radialGradient id="bWin"><stop offset="0" stop-color="#ffb85a" stop-opacity=".5"/><stop offset="1" stop-color="#ffb85a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="zWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c100a"/><stop offset="1" stop-color="#3a2012"/></linearGradient>
+    <pattern id="zStripe" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="none"/><rect width="2" height="48" fill="#000" opacity=".18"/><circle cx="24" cy="24" r="2.2" fill="#5a3820" opacity=".45"/></pattern>
+    <linearGradient id="zFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a160b"/><stop offset="1" stop-color="#0c0603"/></linearGradient>
+    <linearGradient id="zStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3326"/><stop offset="1" stop-color="#2c1d15"/></linearGradient>
+    <linearGradient id="zMantel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4228"/><stop offset="1" stop-color="#3a2213"/></linearGradient>
+    <radialGradient id="zFireGlow"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".55"/><stop offset=".35" stop-color="#ff7a20" stop-opacity=".18"/><stop offset="1" stop-color="#ff7a20" stop-opacity="0"/></radialGradient>
+    <radialGradient id="zFlameO" cx="50%" cy="85%" r="70%"><stop offset="0" stop-color="#ffcf5a"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" stop-color="#d63a0a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="zFlameI" cx="50%" cy="85%" r="70%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".6" stop-color="#ffd86a"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient>
+    <linearGradient id="zSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1630"/><stop offset="1" stop-color="#284066"/></linearGradient>
+    <linearGradient id="zTree" x1="0" x2="1"><stop offset="0" stop-color="#0a2416"/><stop offset=".55" stop-color="#14402a"/><stop offset="1" stop-color="#06150c"/></linearGradient>
+    <radialGradient id="zBulb"><stop offset="0" stop-color="currentColor"/><stop offset=".3" stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+    <radialGradient id="zStar"><stop offset="0" stop-color="#fff6d0"/><stop offset=".25" stop-color="#ffd76a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+    <clipPath id="zWin"><rect x="230" y="300" width="300" height="400"/></clipPath>
+    <radialGradient id="zVig" cx="50%" cy="80%" r="80%"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
   </defs>`;
-  const sx = 330, sy = 230;
-  // light beam down to the town
-  g += `<path d="M${sx-6} ${sy} L${sx-70} ${H} L${sx+70} ${H} L${sx+6} ${sy} Z" fill="url(#bRay)" opacity=".35"/>`;
-  g += `<g class="light"><circle cx="${sx}" cy="${sy}" r="230" fill="url(#bStar)"/>
-    <path d="M${sx} ${sy-150} L${sx+5} ${sy-5} L${sx+150} ${sy} L${sx+5} ${sy+5} L${sx} ${sy+260} L${sx-5} ${sy+5} L${sx-150} ${sy} L${sx-5} ${sy-5} Z" fill="#fffbe8" opacity=".85"/>
-    <path d="M${sx} ${sy-60} L${sx+3} ${sy-3} L${sx+60} ${sy} L${sx+3} ${sy+3} L${sx} ${sy+60} L${sx-3} ${sy+3} L${sx-60} ${sy} L${sx-3} ${sy-3} Z" fill="#fff" transform="rotate(45 ${sx} ${sy})" opacity=".6"/>
-    <circle cx="${sx}" cy="${sy}" r="9" fill="#fff"/></g>`;
-  // far hills
-  g += `<path d="M0 ${H} L0 820 C 300 760, 600 800, 900 770 S 1500 740, ${W} 790 L${W} ${H} Z" fill="#2a1d3a"/>`;
-  // town silhouette
-  let town = '', wins = '';
-  let x = 120;
-  while (x < 1400){
-    const w = 50 + rnd()*90, h = 40 + rnd()*90, base = 880 + rnd()*12;
-    town += `<rect x="${x.toFixed(0)}" y="${(base-h).toFixed(0)}" width="${w.toFixed(0)}" height="${(h+40).toFixed(0)}" fill="#150d1f"/>`;
-    if (rnd()<.2) town += `<path d="M${x+w*.15} ${base-h} A${w*.35} ${w*.35} 0 0 1 ${x+w*.85} ${base-h} Z" fill="#150d1f"/>`;
-    const nw = Math.floor(rnd()*3);
-    for (let k=0;k<nw;k++){ const wx = x + 8 + rnd()*(w-22), wy = base - h + 12 + rnd()*(h-30);
-      wins += `<circle cx="${wx+5}" cy="${wy+6}" r="22" fill="url(#bWin)"/><rect class="win" x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="10" height="13" rx="5" fill="#ffc369"/>`; }
-    x += w + rnd()*14;
+  // room
+  g += `<rect width="${W}" height="${H}" fill="url(#zWall)"/><rect width="${W}" height="740" fill="url(#zStripe)"/>
+    <rect y="740" width="${W}" height="230" fill="#1c0f08"/><rect y="736" width="${W}" height="10" fill="#3a2213"/>`;
+  for (let x=40; x<W; x+=220) g += `<rect x="${x}" y="770" width="180" height="170" rx="4" fill="none" stroke="#2c180c" stroke-width="4"/>`;
+  g += `<rect y="970" width="${W}" height="${H-970}" fill="url(#zFloor)"/>`;
+  for (let y=990; y<H; y+=28) g += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#000" stroke-opacity=".35" stroke-width="2"/>`;
+
+  // window with falling snow
+  g += `<rect x="230" y="300" width="300" height="400" fill="url(#zSky)"/>
+    <circle cx="460" cy="360" r="26" fill="#f4efdc" opacity=".9"/><circle cx="460" cy="360" r="60" fill="#f4efdc" opacity=".08"/>
+    <path d="M230 650 Q 300 610 380 640 T 530 630 L530 700 L230 700 Z" fill="#c9d6ea" clip-path="url(#zWin)"/>`;
+  let ws = '';
+  for (let i=0;i<40;i++){ const x = 232 + rnd()*296, r = 1.2 + rnd()*2;
+    ws += `<circle class="wsnow" cx="${x.toFixed(0)}" cy="290" r="${r.toFixed(1)}" fill="#fff" opacity="${(.5+rnd()*.5).toFixed(2)}" style="animation-duration:${(6+rnd()*6).toFixed(1)}s;animation-delay:-${(rnd()*12).toFixed(1)}s"/>`; }
+  g += `<g clip-path="url(#zWin)">${ws}</g>
+    <rect x="230" y="300" width="300" height="400" fill="none" stroke="#3a2213" stroke-width="18"/>
+    <line x1="380" y1="300" x2="380" y2="700" stroke="#3a2213" stroke-width="10"/><line x1="230" y1="500" x2="530" y2="500" stroke="#3a2213" stroke-width="10"/>
+    <rect x="210" y="700" width="340" height="18" fill="#4a2c18"/>
+    <path d="M180 270 Q 230 480 200 760 L150 760 Q 175 500 140 270 Z" fill="#4a0f14"/><path d="M580 270 Q 530 480 560 760 L610 760 Q 585 500 620 270 Z" fill="#4a0f14"/>
+    <rect x="130" y="258" width="500" height="16" rx="8" fill="#2a170c"/>`;
+  // little wreath on the window
+  for (let i=0;i<60;i++){ const a = i/60*Math.PI*2; g += `<ellipse cx="${(380+Math.cos(a)*42).toFixed(1)}" cy="${(500+Math.sin(a)*42).toFixed(1)}" rx="11" ry="5" fill="${['#0e2a1a','#14402a','#1d5236'][i%3]}" transform="rotate(${(a*57.3+90).toFixed(0)} ${(380+Math.cos(a)*42).toFixed(1)} ${(500+Math.sin(a)*42).toFixed(1)})"/>`; }
+  g += `<path d="M370 540 l10 14 l10 -14 Z M368 538 q12 8 24 0" fill="#9c1420"/>`;
+
+  // fireplace
+  const fx = 960;
+  g += `<ellipse class="light" cx="${fx}" cy="900" rx="900" ry="420" fill="url(#zFireGlow)"/>
+    <rect x="700" y="710" width="520" height="290" fill="url(#zStone)"/>`;
+  for (let y=720; y<1000; y+=34) for (let x=700 + ((y/34)%2)*30; x<1220; x+=60)
+    g += `<rect x="${x+2}" y="${y+2}" width="56" height="30" rx="3" fill="#000" opacity=".18"/>`;
+  g += `<path d="M790 1000 L790 840 Q 790 790 840 790 L1080 790 Q 1130 790 1130 840 L1130 1000 Z" fill="#0a0503"/>
+    <rect x="660" y="690" width="600" height="26" rx="4" fill="url(#zMantel)"/>
+    <rect x="680" y="995" width="560" height="22" fill="#3a2a20"/>`;
+  // fire: logs, embers, flames
+  g += `<ellipse cx="${fx}" cy="985" rx="140" ry="16" fill="#ff6a1a" opacity=".45"/>
+    <rect x="850" y="960" width="230" height="26" rx="13" fill="#2a160b" transform="rotate(-6 965 973)"/>
+    <rect x="845" y="965" width="220" height="24" rx="12" fill="#3a2010" transform="rotate(7 955 977)"/>
+    <path d="M880 975 l30 -4 M960 980 l40 -3 M1010 970 l25 4" stroke="#ff8a2a" stroke-width="3" opacity=".9"/>`;
+  const flame = (x, h, w, grad, dur, delay) =>
+    `<path class="lick" style="animation-duration:${dur}s;animation-delay:-${delay}s" d="M${x} ${975-h} C ${x+w*.6} ${975-h*.55}, ${x+w} ${975-h*.2}, ${x+w*.5} 975 L ${x-w*.5} 975 C ${x-w} ${975-h*.2}, ${x-w*.6} ${975-h*.55}, ${x} ${975-h} Z" fill="url(#${grad})"/>`;
+  g += `<g class="light">` +
+    flame(900, 110, 40, 'zFlameO', 1.3, .2) + flame(1020, 120, 42, 'zFlameO', 1.1, .7) + flame(960, 170, 60, 'zFlameO', 1.6, .4) +
+    flame(930, 120, 36, 'zFlameI', 1.0, .5) + flame(995, 105, 32, 'zFlameI', 1.2, .1) + flame(962, 130, 34, 'zFlameI', .9, .3) + `</g>`;
+  // mantel garland with lights
+  let gar = '';
+  for (let i=0;i<500;i++){ const x = 650 + rnd()*620, sag = Math.sin((x-650)/620*Math.PI*4)*6;
+    const y = 700 + sag + (rnd()-.5)*16, a = rnd()*Math.PI, L = 8 + rnd()*8;
+    gar += `<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x+Math.cos(a)*L).toFixed(0)}" y2="${(y+Math.sin(a)*L).toFixed(0)}" stroke="${['#0b2416','#12341f','#1a472b'][i%3]}" stroke-width="3" stroke-linecap="round"/>`; }
+  const warm = ['#ffcf70','#ff8a5c','#ffe2a0','#ff6464','#8fd18a','#ffb24d'];
+  for (let x=665; x<1260; x+=26){ const y = 704 + Math.sin((x-650)/620*Math.PI*4)*6, c = warm[Math.floor(rnd()*warm.length)];
+    gar += `<g class="twk" style="color:${c};animation-delay:-${(rnd()*5).toFixed(1)}s;animation-duration:${(3+rnd()*4).toFixed(1)}s"><circle cx="${x}" cy="${y.toFixed(0)}" r="11" fill="url(#zBulb)"/><circle cx="${x}" cy="${y.toFixed(0)}" r="2.6" fill="${c}"/></g>`; }
+  g += gar;
+  // stockings
+  const names = CONFIG.stockings.slice(0,4);
+  const sxs = [790, 893, 1027, 1130].slice(0, names.length);
+  sxs.forEach((x,i)=>{ const c = i%2 ? '#1f5a3c' : '#9c1d26';
+    g += `<g class="sway" style="animation-delay:-${i*1.3}s"><line x1="${x}" y1="714" x2="${x}" y2="724" stroke="#c9a24a" stroke-width="2"/>
+      <path d="M${x-22} 724 H${x+22} V786 Q${x+22} 798 ${x+12} 804 L${x-6} 820 Q${x-20} 828 ${x-27} 816 Q${x-31} 806 ${x-20} 798 L${x-22} 796 Z" fill="${c}"/>
+      <rect x="${x-26}" y="722" width="52" height="20" rx="5" fill="#efe6d4"/>
+      <text x="${x}" y="737" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="600" font-size="13" fill="#3a2213">${names[i]}</text></g>`; });
+
+  // Christmas tree
+  const tx = 1560, tb = 990, th = 640;
+  g += `<rect x="${tx-14}" y="${tb-30}" width="28" height="40" fill="#2a160b"/>`;
+  for (let t=0;t<6;t++){
+    const top = tb - th + t*th*.14, bot = top + th*.26, hw = 60 + t*42;
+    g += `<path d="M${tx} ${top} L${tx-hw} ${bot} Q${tx-hw*.5} ${bot-14} ${tx} ${bot-6} Q${tx+hw*.5} ${bot-14} ${tx+hw} ${bot} Z" fill="url(#zTree)"/>`;
   }
-  g += town + wins;
-  // palms
-  const palm = (px, base, h, lean) => {
-    const tx = px + lean, ty = base - h;
-    let p = `<path d="M${px} ${base} Q${px+lean*.2} ${base-h*.5} ${tx} ${ty}" stroke="#100a17" stroke-width="9" fill="none"/>`;
-    for (let k=0;k<7;k++){ const a = -Math.PI + k*Math.PI/6 + (rnd()-.5)*.3, L = 70 + rnd()*30;
-      const ex = tx + Math.cos(a)*L, ey = ty + Math.sin(a)*L*.5 + 25;
-      p += `<path d="M${tx} ${ty} Q${tx+Math.cos(a)*L*.5} ${ty+Math.sin(a)*L*.5-25} ${ex.toFixed(0)} ${ey.toFixed(0)}" stroke="#100a17" stroke-width="7" fill="none" stroke-linecap="round"/>`; }
-    return p;
-  };
-  g += palm(1480, 930, 220, 30) + palm(1560, 940, 170, -25) + palm(70, 940, 200, 25);
-  // near dunes
-  g += `<path d="M0 ${H} L0 900 C 400 860, 800 940, 1200 900 S 1700 870, ${W} 910 L${W} ${H} Z" fill="#0d0814"/>`;
-  return starField(rnd, 160, 70) + `<svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg>`;
+  // tree lights + ornaments
+  let tl = '';
+  for (let i=0;i<110;i++){
+    const v = Math.pow(rnd(), .8), y = tb - th + 50 + v*(th-80), hw = (y - (tb-th)) * .42 * .95;
+    const x = tx + (rnd()*2-1)*hw*.92, c = warm[Math.floor(rnd()*warm.length)];
+    tl += `<g class="twk" style="color:${c};animation-delay:-${(rnd()*6).toFixed(1)}s;animation-duration:${(2.5+rnd()*4).toFixed(1)}s"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="13" fill="url(#zBulb)"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="3" fill="${c}"/></g>`;
+  }
+  for (let i=0;i<22;i++){
+    const v = .1 + rnd()*.85, y = tb - th + v*th, hw = (y - (tb-th)) * .4;
+    const x = tx + (rnd()*2-1)*hw*.85, c = ['#9c1d26','#c9a24a','#1f4f7a','#7a1d5c'][i%4];
+    tl += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="9" fill="${c}"/><circle cx="${(x-3).toFixed(0)}" cy="${(y-3).toFixed(0)}" r="2.5" fill="#fff" opacity=".35"/>`;
+  }
+  g += tl;
+  g += `<g class="light"><circle cx="${tx}" cy="${tb-th-4}" r="70" fill="url(#zStar)"/></g>
+    <path d="M${tx} ${tb-th-34} L${tx+9} ${tb-th-10} L${tx+33} ${tb-th-8} L${tx+14} ${tb-th+7} L${tx+21} ${tb-th+31} L${tx} ${tb-th+17} L${tx-21} ${tb-th+31} L${tx-14} ${tb-th+7} L${tx-33} ${tb-th-8} L${tx-9} ${tb-th-10} Z" fill="#ffd76a"/>`;
+  // presents
+  const gift = (x, w, h, c, r) => `<rect x="${x}" y="${tb+10-h}" width="${w}" height="${h}" fill="${c}"/><rect x="${x+w/2-5}" y="${tb+10-h}" width="10" height="${h}" fill="${r}"/>
+    <rect x="${x}" y="${tb+10-h*.6}" width="${w}" height="9" fill="${r}"/><path d="M${x+w/2} ${tb+10-h} q-18 -16 -22 -2 q8 6 22 2 q18 -16 22 -2 q-8 6 -22 2" fill="${r}"/>`;
+  g += gift(1400, 90, 70, '#7a1520', '#d9b45a') + gift(1495, 70, 100, '#173f2a', '#e8dcc0') + gift(1575, 110, 60, '#1f3f66', '#d9b45a') + gift(1690, 70, 80, '#6a1a4a', '#e8dcc0');
+
+  // rug
+  g += `<ellipse cx="${fx}" cy="1050" rx="380" ry="40" fill="#5a1418" opacity=".55"/><ellipse cx="${fx}" cy="1050" rx="340" ry="30" fill="none" stroke="#c9a24a" stroke-width="3" opacity=".35"/>`;
+  g += `<rect width="${W}" height="${H}" fill="url(#zVig)"/>`;
+  return `<svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg>`;
 }
 
 function buildWisemen(){
@@ -668,7 +742,7 @@ function buildWisemen(){
   return starField(rnd, 170, 65) + `<svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg>`;
 }
 
-const BACKDROPS = { cabin: null, bethlehem: buildBethlehem, wisemen: buildWisemen };
+const BACKDROPS = { cabin: null, cozy: buildCozy, wisemen: buildWisemen };
 const SNOWY = { cabin: true };
 let currentBg = null;
 function pickBackdrop(){
