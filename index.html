@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  /* ============ LOOK & FEEL ============ */
+  :root{
+    --bg1:#07131f; --bg2:#0d2236; --gold:#e8c26a; --cream:#f6efe1;
+    --red:#b3262e; --green:#1f5a3c; --muted:rgba(246,239,225,.6);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;cursor:none;background:var(--bg1);color:var(--cream);
+    font-family:'Inter',system-ui,sans-serif}
+  body{background:radial-gradient(ellipse at 50% 120%, #17344f 0%, var(--bg2) 40%, var(--bg1) 100%)}
+  #snow{position:fixed;inset:0;z-index:5;pointer-events:none;transition:opacity 1.6s}
+
+  /* top bar */
+  .topbar{position:fixed;top:2.2vw;left:3vw;right:3vw;display:flex;justify-content:space-between;align-items:flex-start;z-index:10}
+  .family{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.8vw;color:var(--gold);letter-spacing:.05em}
+  .meta{text-align:right}
+  .clock{font-size:3vw;font-weight:300;letter-spacing:.02em;line-height:1}
+  .date{font-size:1.05vw;color:var(--muted);margin-top:.4vw;text-transform:uppercase;letter-spacing:.2em}
+  .weather{font-size:1.2vw;margin-top:.5vw;color:var(--cream)}
+
+  /* scenes */
+  .scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    opacity:0;transition:opacity 1.6s ease;z-index:2}
+  .scene.active{opacity:1;z-index:3}
+  .eyebrow{font-size:1.1vw;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5vw}
+  .title{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:5vw;line-height:1.05;text-align:center}
+
+  /* dots */
+  .dots{position:fixed;bottom:2vw;left:50%;transform:translateX(-50%);display:flex;gap:.8vw;z-index:10}
+  .dots span{width:.6vw;height:.6vw;border-radius:50%;background:rgba(246,239,225,.25);transition:background .6s}
+  .dots span.on{background:var(--gold)}
+
+  /* ---------- Countdown ---------- */
+  #countdown{justify-content:flex-start;background:linear-gradient(#02060d 0%, #071426 45%, #0e2240 75%, #16304f 100%)}
+  #cd-stars, #cd-bokeh{position:absolute;inset:0;pointer-events:none}
+  .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 4s ease-in-out infinite alternate}
+  @keyframes tw{from{opacity:.15}to{opacity:.8}}
+  .moon{position:absolute;left:14vw;top:17vh;width:5.5vw;height:5.5vw;border-radius:50%;
+    background:radial-gradient(circle at 40% 38%, #fffdf3, #e9e3cf 60%, #cfc7ad);
+    box-shadow:0 0 3vw 1vw rgba(240,235,210,.18), 0 0 12vw 5vw rgba(170,195,235,.10)}
+  .bulb{position:absolute;border-radius:50%;filter:blur(.5vw);transform:translate(-50%,-50%);
+    animation:twinkle 3s ease-in-out infinite alternate}
+  @keyframes twinkle{0%{opacity:.35}55%{opacity:1}100%{opacity:.6}}
+  #cd-land{position:absolute;left:0;bottom:0;width:100%;height:52vh}
+  .cd-wrap{position:absolute;top:15vh;left:0;right:0;text-align:center;z-index:2}
+  .cd-days{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:17vw;line-height:.82;color:#f8eedb;
+    text-shadow:0 0 3vw rgba(255,205,130,.28), 0 .4vw 1.5vw rgba(0,0,0,.5);font-variant-numeric:lining-nums}
+  .cd-days.word{font-size:9vw;line-height:1.1}
+  .cd-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.6vw;color:#efe2c6;margin-top:.6vw}
+  .cd-time{margin-top:1.8vw;font-size:1.55vw;font-weight:300;letter-spacing:.12em;color:#f3ead8;font-variant-numeric:tabular-nums}
+  .cd-time i{font-style:normal;font-size:.75vw;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin:0 1.6vw 0 .5vw;vertical-align:.25vw}
+  .cd-time i:last-child{margin-right:0}
+  .win{animation:winflick 4s ease-in-out infinite alternate}
+  @keyframes winflick{0%{opacity:.85}45%{opacity:1}55%{opacity:.9}100%{opacity:.97}}
+  /* ---------- Advent ---------- */
+  #advent{background:radial-gradient(ellipse 60% 70% at 30% 70%, #1a0f07 0%, #0a0604 45%, #030201 100%)}
+  .wreath{position:absolute;left:-9vw;bottom:-11vw;width:72vw;overflow:visible}
+  .advent-text{position:absolute;right:4.5vw;top:50%;transform:translateY(-50%);width:33vw;
+    text-shadow:0 0 2vw rgba(255,170,80,.18)}
+  .bokeh{position:absolute;border-radius:50%;filter:blur(1.4vw);background:radial-gradient(circle,#ffb35c,transparent 70%);
+    animation:drift 18s ease-in-out infinite alternate;pointer-events:none}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(2vw,-1.5vw)}}
+  .vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 85% 80% at 35% 60%, transparent 40%, rgba(0,0,0,.75) 100%)}
+  .week{font-family:'Cormorant Garamond',serif;font-size:3.4vw;font-weight:500;line-height:1.1;color:#f3e3c7}
+  .theme{font-size:1.2vw;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin:1vw 0 3vw}
+  .verse{font-family:'Cormorant Garamond',serif;font-size:2.2vw;line-height:1.4;font-style:italic;color:#ead9bb}
+  .ref{margin-top:1.4vw;font-size:1vw;letter-spacing:.25em;text-transform:uppercase;color:rgba(234,217,187,.5)}
+  .flame{transform-box:fill-box;transform-origin:50% 100%;transform-origin:50% 100%;animation:flicker 1.8s ease-in-out infinite alternate}
+  .flame.f2{animation-duration:2.3s}.flame.f3{animation-duration:1.5s}.flame.f4{animation-duration:2.0s}
+  @keyframes flicker{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.92,1.08) rotate(2deg)}100%{transform:scale(1.04,.95) rotate(-1deg)}}
+
+  /* ---------- Fireplace ---------- */
+  #fireplace{justify-content:flex-end}
+  .hearth{position:relative;width:58vw;height:33vw;margin-bottom:-1px}
+  .mantel{position:absolute;top:0;left:-3vw;right:-3vw;height:2.4vw;background:linear-gradient(#5a3a24,#3d2716);border-radius:.4vw;
+    box-shadow:0 .6vw 1.5vw rgba(0,0,0,.5);z-index:3}
+  .brick{position:absolute;top:2.4vw;left:0;right:0;bottom:0;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 2.6vw, rgba(0,0,0,.35) 2.6vw 2.8vw),
+      repeating-linear-gradient(90deg, transparent 0 5.4vw, rgba(0,0,0,.25) 5.4vw 5.6vw),
+      linear-gradient(#6b2f24,#4d2119)}
+  .opening{position:absolute;left:13vw;right:13vw;top:8vw;bottom:0;background:#0b0604;border-radius:16vw 16vw 0 0;overflow:hidden;
+    box-shadow:inset 0 0 4vw rgba(0,0,0,.9)}
+  #fire{position:absolute;inset:0;width:100%;height:100%}
+  .glow{position:fixed;left:50%;bottom:-20vw;width:90vw;height:50vw;transform:translateX(-50%);
+    background:radial-gradient(ellipse, rgba(255,140,40,.28), transparent 65%);animation:glow 3s ease-in-out infinite alternate;z-index:1;pointer-events:none}
+  @keyframes glow{from{opacity:.7}to{opacity:1}}
+  .stockings{position:absolute;top:1.6vw;left:0;right:0;display:flex;justify-content:space-evenly;z-index:4}
+  .stocking{width:5vw;text-align:center;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
+  .stocking:nth-child(2n){animation-delay:-2s}
+  @keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+  .stocking svg{width:100%}
+  .stocking .name{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.05vw;color:var(--cream);
+    position:relative;top:-6.6vw}
+  .fire-title{position:absolute;top:13vh;left:0;right:0;text-align:center}
+
+  /* ---------- Photos ---------- */
+  #photos img{max-width:70vw;max-height:70vh;border:0.8vw solid var(--cream);border-bottom-width:4vw;box-shadow:0 2vw 4vw rgba(0,0,0,.6);
+    transform:rotate(-2deg);transition:opacity 1s}
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<div id="glowWrap" style="opacity:0;transition:opacity 1.6s"><div class="glow"></div></div>
+
+<div class="topbar">
+  <div class="family" id="family"></div>
+  <div class="meta">
+    <div class="clock" id="clock"></div>
+    <div class="date" id="date"></div>
+    <div class="weather" id="weather"></div>
+  </div>
+</div>
+
+<!-- SCENE: Countdown -->
+<section class="scene" id="countdown">
+  <div id="cd-stars"></div>
+  <div class="moon"></div>
+  <svg id="cd-land" viewBox="0 0 1920 560" preserveAspectRatio="xMidYMax slice"></svg>
+  <div id="cd-bokeh"></div>
+  <div class="cd-wrap">
+    <div class="eyebrow" id="cd-eyebrow">The countdown</div>
+    <div class="cd-days" id="cd-d">0</div>
+    <div class="cd-label" id="cd-label">days until Christmas</div>
+    <div class="cd-time" id="cd-units">
+      <span id="cd-h">00</span><i>hrs</i><span id="cd-m">00</span><i>min</i><span id="cd-s">00</span><i>sec</i>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE: Advent -->
+<section class="scene" id="advent">
+  <div class="bokeh" style="left:8vw;top:10vh;width:6vw;height:6vw;opacity:.10"></div>
+  <div class="bokeh" style="left:38vw;top:18vh;width:4vw;height:4vw;opacity:.08;animation-duration:23s"></div>
+  <div class="bokeh" style="left:22vw;top:4vh;width:9vw;height:9vw;opacity:.06;animation-duration:27s"></div>
+  <div class="bokeh" style="left:52vw;top:62vh;width:5vw;height:5vw;opacity:.05;animation-duration:20s"></div>
+  <svg class="wreath" viewBox="0 0 500 440" id="wreath"></svg>
+  <div class="vignette"></div>
+  <div class="advent-text">
+    <div class="week" id="adv-week"></div>
+    <div class="theme" id="adv-theme"></div>
+    <div class="verse" id="adv-verse"></div>
+    <div class="ref" id="adv-ref"></div>
+  </div>
+</section>
+
+<!-- SCENE: Fireplace -->
+<section class="scene" id="fireplace">
+  <div class="fire-title">
+    <div class="eyebrow">Merry &amp; Bright</div>
+    <div class="title" id="fire-msg" style="font-size:4vw">Gather 'round</div>
+  </div>
+  <div class="hearth">
+    <div class="brick"></div>
+    <div class="opening"><canvas id="fire"></canvas></div>
+    <div class="mantel"></div>
+    <div class="stockings" id="stockings"></div>
+  </div>
+</section>
+
+<!-- SCENE: Photos (only shown if CONFIG.photos has entries) -->
+<section class="scene" id="photos">
+  <img id="photo" alt="">
+</section>
+
+<div class="dots" id="dots"></div>
+
+<script>
+/* =====================================================================
+   CONFIG — edit these
+   ===================================================================== */
+const CONFIG = {
+  familyName: "The Burleson Family",
+  stockings: ["Dad", "Mom", "Kid 1", "Kid 2"],   // names on the stockings (up to ~6)
+  fireMessage: "Gather 'round",
+  latitude: 35.4676, longitude: -97.5164,          // Oklahoma City (for weather)
+  sceneSeconds: 40,                                 // how long each scene shows
+  photos: [],                                       // e.g. ["photos/1.jpg","photos/2.jpg"] — put files next to index.html
+  photoSeconds: 8,
+  snowflakes: 160,                                  // lower this (e.g. 80) on an older Pi
+  fireParticles: 220,                               // lower this (e.g. 120) on an older Pi
+};
+
+/* Advent & Christmas verses — World English Bible (public domain).
+   Dec 1–25 each get their own; other days rotate. Swap freely. */
+const VERSES = [
+  ["Isaiah 9:2","The people who walked in darkness have seen a great light. Those who lived in the land of the shadow of death, on them the light has shined."],
+  ["Isaiah 7:14","Therefore the Lord himself will give you a sign. Behold, the virgin will conceive, and bear a son, and shall call his name Immanuel."],
+  ["Isaiah 40:1","“Comfort, comfort my people,” says your God."],
+  ["Isaiah 11:1","A shoot will come out of the stock of Jesse, and a branch out of his roots will bear fruit."],
+  ["Psalm 130:5","I wait for Yahweh. My soul waits. I hope in his word."],
+  ["Micah 5:2","But you, Bethlehem Ephrathah, being small among the clans of Judah, out of you one will come out to me that is to be ruler in Israel; whose goings out are from of old, from ancient times."],
+  ["Romans 15:13","Now may the God of hope fill you with all joy and peace in believing, that you may abound in hope, in the power of the Holy Spirit."],
+  ["Zephaniah 3:17","Yahweh, your God, is among you, a mighty one who will save. He will rejoice over you with joy. He will calm you in his love. He will rejoice over you with singing."],
+  ["Luke 1:30–31","The angel said to her, “Don’t be afraid, Mary, for you have found favor with God. Behold, you will conceive in your womb and give birth to a son, and shall name him ‘Jesus.’”"],
+  ["Luke 1:37","For nothing spoken by God is impossible."],
+  ["Luke 1:46–47","Mary said, “My soul magnifies the Lord. My spirit has rejoiced in God my Savior.”"],
+  ["Matthew 1:21","She shall give birth to a son. You shall name him Jesus, for it is he who shall save his people from their sins."],
+  ["Matthew 1:23","“Behold, the virgin shall be with child, and shall give birth to a son. They shall call his name Immanuel,” which is, being interpreted, “God with us.”"],
+  ["John 1:5","The light shines in the darkness, and the darkness hasn’t overcome it."],
+  ["John 1:14","The Word became flesh, and lived among us. We saw his glory, such glory as of the one and only Son of the Father, full of grace and truth."],
+  ["Galatians 4:4–5","But when the fullness of the time came, God sent out his Son, born to a woman, born under the law, that he might redeem those who were under the law, that we might receive the adoption of children."],
+  ["Isaiah 60:1","“Arise, shine; for your light has come, and Yahweh’s glory has risen on you.”"],
+  ["John 3:16","For God so loved the world, that he gave his one and only Son, that whoever believes in him should not perish, but have eternal life."],
+  ["Luke 2:7","She gave birth to her firstborn son. She wrapped him in bands of cloth, and laid him in a feeding trough, because there was no room for them in the inn."],
+  ["Luke 2:10","The angel said to them, “Don’t be afraid, for behold, I bring you good news of great joy which will be to all the people.”"],
+  ["Luke 2:14","“Glory to God in the highest, on earth peace, good will toward men.”"],
+  ["Matthew 2:10","When they saw the star, they rejoiced with exceedingly great joy."],
+  ["Luke 2:19","But Mary kept all these sayings, pondering them in her heart."],
+  ["Isaiah 9:6","For a child is born to us. A son is given to us; and the government will be on his shoulders. His name will be called Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace."],
+  ["Luke 2:11","For there is born to you today, in David’s city, a Savior, who is Christ the Lord."],
+];
+
+/* =====================================================================
+   Helpers
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const DAY = 86400000;
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+/* ---------- Clock ---------- */
+$('family').textContent = CONFIG.familyName;
+function tickClock(){
+  const n = new Date();
+  $('clock').textContent = n.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+  $('date').textContent = n.toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'});
+}
+
+/* ---------- Weather (Open-Meteo, no key needed) ---------- */
+const WX = c => c===0?'Clear':c<=2?'Partly cloudy':c===3?'Cloudy':c<=48?'Foggy':c<=57?'Drizzle':c<=67?'Rain':
+  c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Storms';
+async function loadWeather(){
+  try{
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}&current=temperature_2m,weather_code&temperature_unit=fahrenheit`;
+    const j = await (await fetch(u)).json();
+    $('weather').textContent = `${Math.round(j.current.temperature_2m)}° · ${WX(j.current.weather_code)}`;
+  }catch(e){ /* offline — just leave blank */ }
+}
+
+/* ---------- Countdown ---------- */
+function tickCountdown(){
+  const n = new Date();
+  let y = n.getFullYear();
+  const isXmas = n.getMonth()===11 && n.getDate()===25;
+  if (isXmas){
+    $('cd-eyebrow').textContent = 'It\u2019s here';
+    $('cd-d').textContent = 'Merry Christmas'; $('cd-d').classList.add('word');
+    $('cd-label').textContent = 'For there is born to you today\u2026 a Savior, who is Christ the Lord.';
+    $('cd-units').style.display = 'none';
+    return;
+  }
+  $('cd-d').classList.remove('word'); $('cd-units').style.display = '';
+  if (n > new Date(y, 11, 25)) y++;
+  let diff = Math.max(0, new Date(y, 11, 25) - n);
+  const d = Math.floor(diff/DAY); diff -= d*DAY;
+  const h = Math.floor(diff/3600000); diff -= h*3600000;
+  const m = Math.floor(diff/60000); diff -= m*60000;
+  const sec = Math.floor(diff/1000);
+  const pad = v => String(v).padStart(2,'0');
+  $('cd-d').textContent = d;
+  $('cd-h').textContent = pad(h); $('cd-m').textContent = pad(m); $('cd-s').textContent = pad(sec);
+  $('cd-eyebrow').textContent = d === 0 ? 'Christmas Eve' : 'The countdown';
+  $('cd-label').textContent = d === 0 ? 'until Christmas morning' : d === 1 ? 'day until Christmas' : 'days until Christmas';
+  if (d === 0) $('cd-d').textContent = 'Tonight';
+  if (d === 0) $('cd-d').classList.add('word');
+}
+
+/* ---------- Countdown scenery (built once) ---------- */
+function buildCountdownScene(){
+  let seed = 33;
+  const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+
+  // stars
+  let st = '';
+  for (let i=0;i<120;i++){
+    const sz = rnd()<.15 ? 3 : 2;
+    st += `<div class="star" style="left:${(rnd()*100).toFixed(2)}vw;top:${(rnd()*55).toFixed(2)}vh;width:${sz}px;height:${sz}px;animation-delay:-${(rnd()*4).toFixed(1)}s;animation-duration:${(3+rnd()*4).toFixed(1)}s"></div>`;
+  }
+  $('cd-stars').innerHTML = st;
+
+  // out-of-focus string of lights sagging across the top
+  const warm = ['#ffcf70','#ffb24d','#ffe2a0','#ff8a5c','#ffcf70','#ff6464','#ffd98a','#8fd18a'];
+  let bk = '';
+  const strand = (y0, sag, step, sizeMul, alpha) => {
+    bk += `<div style="position:absolute;inset:0;opacity:${alpha}">`;
+    for (let x=-2; x<=102; x+=step){
+      const u = x/100*2-1, y = y0 + sag*(1-u*u);
+      const c = warm[Math.floor(rnd()*warm.length)], sz = (1.8 + rnd()*1.6)*sizeMul;
+      bk += `<div class="bulb" style="left:${x}vw;top:${y.toFixed(2)}vh;width:${sz.toFixed(2)}vw;height:${sz.toFixed(2)}vw;
+        background:radial-gradient(circle, ${c} 0%, ${c}cc 35%, ${c}00 70%);animation-delay:-${(rnd()*6).toFixed(1)}s;animation-duration:${(3+rnd()*4).toFixed(1)}s"></div>`;
+    }
+    bk += `</div>`;
+  };
+  strand(-6, 15, 3.6, 1.2, .55);
+  strand(-9, 9, 4.4, 1.6, .3);
+  $('cd-bokeh').innerHTML = bk;
+
+  // landscape
+  const W = 1920, H = 560;
+  const ridge = (base, amp, rough, pts=48) => {
+    let d = `M0 ${H} L0 ${base}`;
+    let v = 0;
+    for (let i=0;i<=pts;i++){ v += (rnd()-.5)*rough; v *= .82; const x = i/pts*W;
+      const y = base - amp*Math.sin(i/pts*Math.PI*1.3 + 1.1)*.5 - amp*.5 + v*amp; d += ` L${x.toFixed(0)} ${y.toFixed(1)}`; }
+    return d + ` L${W} ${H} Z`;
+  };
+  const pine = (x, base, h, fill, snow) => {
+    const w = h*.42; let d = '', sn = '';
+    for (let t=0;t<5;t++){
+      const top = base - h + t*h*.16, bot = top + h*.3, hw = w*(.22 + t*.2)/2;
+      d += `M${x} ${top} L${x-hw} ${bot} Q${x} ${bot-h*.05} ${x+hw} ${bot} Z `;
+      if (snow) sn += `M${x} ${top+1} L${x-hw*.9} ${bot-h*.015} Q${x-hw*.55} ${bot-h*.05} ${x-hw*.05} ${top+h*.09} Z `;
+    }
+    d += `M${x-h*.025} ${base-h*.05} h${h*.05} v${h*.08} h-${h*.05} Z`;
+    return `<path d="${d}" fill="${fill}"/>` + (snow ? `<path d="${sn}" fill="${snow}"/>` : '');
+  };
+  let g = `<defs>
+    <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5274"/><stop offset="1" stop-color="#1a2b44"/></linearGradient>
+    <linearGradient id="snowMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4d0"/><stop offset="1" stop-color="#5f7697"/></linearGradient>
+    <linearGradient id="snowNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8f4"/><stop offset="1" stop-color="#8ea4c2"/></linearGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb6d6" stop-opacity="0"/><stop offset=".7" stop-color="#9fb6d6" stop-opacity=".18"/><stop offset="1" stop-color="#9fb6d6" stop-opacity="0"/></linearGradient>
+    <radialGradient id="winGlow"><stop offset="0" stop-color="#ffbe5c" stop-opacity=".55"/><stop offset="1" stop-color="#ffbe5c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="snowGlow"><stop offset="0" stop-color="#ffc77a" stop-opacity=".45"/><stop offset="1" stop-color="#ffc77a" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  g += `<path d="${ridge(250, 90, 1.0, 70)}" fill="url(#mtn)" opacity=".55"/><path d="${ridge(320, 70, 1.2, 60)}" fill="url(#mtn)" opacity=".8"/>`;
+  // distant tree line
+  let far = ''; for (let x=-20; x<W+20; x+=14+rnd()*14) far += pine(x, 360+rnd()*20, 40+rnd()*40, '#1f324d');
+  g += far;
+  g += `<rect x="0" y="300" width="${W}" height="110" fill="url(#haze)"/>`;
+  g += `<path d="M0 ${H} L0 380 C 400 330, 800 400, 1200 360 S 1700 330, ${W} 370 L${W} ${H} Z" fill="url(#snowMid)"/>`;
+  // mid trees (gaps left for the cabin)
+  let mid = ''; for (let x=-30; x<W+30; x+=26+rnd()*30){ if (x>1250 && x<1520) continue; if (x>760 && x<1100 && rnd()<.7) continue;
+    mid += pine(x, 400+rnd()*30, 80+rnd()*70, '#0e1b2c', 'rgba(205,220,240,.22)'); }
+  g += mid;
+  // cabin
+  const cx = 1385, cb = 410;
+  g += `<ellipse cx="${cx}" cy="${cb+30}" rx="260" ry="60" fill="url(#snowGlow)"/>
+    <circle class="win" cx="${cx}" cy="${cb-45}" r="190" fill="url(#winGlow)"/>
+    <rect x="${cx+40}" y="${cb-150}" width="22" height="50" fill="#140d09"/>
+    <rect x="${cx+36}" y="${cb-156}" width="30" height="10" rx="3" fill="#e4ecf6"/>
+    <rect x="${cx-90}" y="${cb-80}" width="180" height="80" fill="#1a110b"/>
+    <path d="M${cx-115} ${cb-76} L${cx} ${cb-160} L${cx+115} ${cb-76} Z" fill="#120b07"/>
+    <path d="M${cx-122} ${cb-70} L${cx} ${cb-166} L${cx+122} ${cb-70} L${cx+108} ${cb-66} Q${cx+40} ${cb-120} ${cx} ${cb-140} Q${cx-40} ${cb-118} ${cx-110} ${cb-64} Z" fill="#e6eef8"/>
+    <g class="win"><rect x="${cx-66}" y="${cb-58}" width="34" height="30" fill="#ffc463"/><rect x="${cx+32}" y="${cb-58}" width="34" height="30" fill="#ffc463"/>
+      <rect x="${cx-14}" y="${cb-50}" width="28" height="50" fill="#ffb347" opacity=".9"/></g>
+    <path d="M${cx-49} ${cb-58} v30 M${cx-66} ${cb-43} h34 M${cx+49} ${cb-58} v30 M${cx+32} ${cb-43} h34" stroke="#1a110b" stroke-width="3"/>
+    <path d="M${cx-100} ${cb} Q${cx} ${cb-14} ${cx+100} ${cb} L${cx+100} ${cb+6} L${cx-100} ${cb+6} Z" fill="#c9d6e8"/>`;
+  // near snow bank
+  g += `<path d="M0 ${H} L0 470 C 300 440, 600 500, 960 480 S 1600 450, ${W} 485 L${W} ${H} Z" fill="url(#snowNear)"/>`;
+  // framing foreground pines
+  g += pine(60, 600, 520, '#060d16', 'rgba(220,232,246,.28)') + pine(230, 590, 380, '#08111c', 'rgba(220,232,246,.25)');
+  g += pine(1860, 610, 560, '#060d16', 'rgba(220,232,246,.28)') + pine(1690, 590, 360, '#08111c', 'rgba(220,232,246,.25)');
+  $('cd-land').innerHTML = g;
+}
+
+/* ---------- Advent ---------- */
+function adventStart(year){
+  const x = new Date(year, 11, 25), dow = x.getDay();
+  const fourth = new Date(year, 11, 25 - (dow === 0 ? 7 : dow)); // Sunday before Christmas
+  return new Date(year, 11, fourth.getDate() - 21);
+}
+const CANDLES = [
+  {color:'#5b2a86', name:'Hope'}, {color:'#5b2a86', name:'Peace'},
+  {color:'#d77fa1', name:'Joy'},  {color:'#5b2a86', name:'Love'},
+];
+const ORD = ['First','Second','Third','Fourth'];
+
+function renderAdvent(){
+  const today = startOfDay(new Date());
+  const y = today.getFullYear();
+  const start = adventStart(y);
+  const xmas = new Date(y, 11, 25);
+  const inTwelveDays = (today.getMonth()===0 && today.getDate()<=5);
+  let lit = 0, christ = false, week = '', theme = '';
+
+  if (today >= xmas || inTwelveDays){
+    lit = 4; christ = true; week = 'Christmas'; theme = 'Christ is born';
+  } else if (today >= start){
+    lit = Math.min(4, Math.floor((today - start)/DAY/7) + 1);
+    week = `${ORD[lit-1]} Week of Advent`; theme = CANDLES[lit-1].name;
+  } else {
+    week = 'Advent begins soon';
+    theme = start.toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'});
+  }
+  $('adv-week').textContent = week;
+  $('adv-theme').textContent = theme;
+
+  // verse
+  let idx;
+  if (today.getMonth()===11 && today.getDate()<=25) idx = today.getDate()-1;
+  else idx = Math.floor((today - new Date(y,0,1))/DAY) % VERSES.length;
+  $('adv-ref').textContent = VERSES[idx][0] + ' · WEB';
+  $('adv-verse').textContent = VERSES[idx][1];
+
+  // wreath SVG (procedural, seeded so it looks the same every render)
+  $('wreath').innerHTML = buildWreath(lit, christ);
+}
+
+/* ---------- Wreath illustration ---------- */
+function buildWreath(lit, christ){
+  let seed = 7;
+  const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const cx = 250, cy = 300, R = 165, SQ = 0.34;          // ring centre, radius, perspective squash
+  const greens = ['#050f09','#08170e','#0c2014','#11291a','#173320','#1f3f28','#2b4f33'];
+  const P = (a, off=0, lift=0) => [cx + Math.cos(a)*(R+off), cy + Math.sin(a)*(R+off)*SQ - lift];
+
+  // needles
+  const needles = [];
+  for (let i=0;i<4200;i++){
+    const a = rnd()*Math.PI*2, off = (rnd()-.5)*80, lift = Math.pow(rnd(),.6)*36*(1-Math.abs(off)/48);
+    const [x,y] = P(a, off, Math.max(0,lift));
+    const ang = a + Math.PI/2 + (rnd()-.5)*1.8, len = 9 + rnd()*12;
+    const shade = Math.min(greens.length-1, Math.floor((Math.max(0,lift)/36)*5 + rnd()*2.5));
+    needles.push({x,y,ang,len,c:greens[shade],front:Math.sin(a)>0.05, depth:y});
+  }
+  needles.sort((p,q)=>p.depth-q.depth);
+  const nd = n => `<line x1="${(n.x-Math.cos(n.ang)*n.len/2).toFixed(1)}" y1="${(n.y-Math.sin(n.ang)*n.len/2).toFixed(1)}" x2="${(n.x+Math.cos(n.ang)*n.len/2).toFixed(1)}" y2="${(n.y+Math.sin(n.ang)*n.len/2).toFixed(1)}" stroke="${n.c}" stroke-width="2.8" stroke-linecap="round"/>`;
+
+  // decorations
+  const cone = (x,y,s,r) => {
+    let c = `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><ellipse rx="10" ry="14" fill="#1e120a"/>`;
+    for (let row=0; row<6; row++){ const n = row%2?3:2, w = 10 - Math.abs(row-2.5)*1.6;
+      for (let k=0;k<n;k++){ const sx = (k-(n-1)/2)*w*.75, sy = -11+row*4.4;
+        c += `<ellipse cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" rx="3.6" ry="2.6" fill="#3a2414"/><path d="M${(sx-3).toFixed(1)} ${(sy+1).toFixed(1)} q3 2 6 0" stroke="#5e3c22" stroke-width="1" fill="none"/>`; } }
+    return c + `</g>`;
+  };
+  const berries = (x,y) => [[0,0],[7,-3],[3,6],[-6,4]].map(([dx,dy]) =>
+    `<circle cx="${x+dx}" cy="${y+dy}" r="5" fill="url(#berry)"/><circle cx="${x+dx-1.5}" cy="${y+dy-1.8}" r="1.2" fill="#ffd9a8" opacity=".45"/>`).join('');
+  const decoBack = [], decoFront = [];
+  [[.3,'c'],[.95,'b'],[1.6,'c'],[2.3,'b'],[3.0,'c'],[3.75,'b'],[4.45,'c'],[5.15,'b'],[5.85,'c']].forEach(([a,t],i)=>{
+    const [x,y] = P(a, (i%2?10:-8), 14);
+    const svg = t==='c' ? cone(x.toFixed(1), y.toFixed(1), .9+(i%3)*.1, a*57+90) : berries(x, y);
+    (Math.sin(a)>0 ? decoFront : decoBack).push(svg);
+  });
+
+  // candles
+  const C = [{a:3.49,col:'#341650',hi:'#5e3486'},{a:5.06,col:'#341650',hi:'#5e3486'},
+             {a:0.35,col:'#9c4f6c',hi:'#d08aa4'},{a:1.92,col:'#341650',hi:'#5e3486'}];
+  const defs = [];
+  const candle = (id, x, base, w, h, col, hi, on) => {
+    defs.push(`<linearGradient id="cb${id}" x1="0" x2="1"><stop offset="0" stop-color="${col}" stop-opacity="1"/><stop offset=".3" stop-color="${hi}"/><stop offset=".55" stop-color="${col}"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>`);
+    const top = base - h, rx = w/2, ry = w*SQ/2;
+    let s = `<g>
+      <path d="M${x-rx} ${top} V${base} A${rx} ${ry} 0 0 0 ${x+rx} ${base} V${top} Z" fill="${col}"/>
+      <path d="M${x-rx} ${top} V${base} A${rx} ${ry} 0 0 0 ${x+rx} ${base} V${top} Z" fill="url(#cb${id})"/>
+      <ellipse cx="${x}" cy="${top}" rx="${rx}" ry="${ry}" fill="${hi}"/>
+      <ellipse cx="${x}" cy="${top+1}" rx="${rx-4}" ry="${ry-2}" fill="${col}" opacity=".45"/>
+      <path d="M${x+rx*.35} ${top+ry*.6} q2 10 0 ${14+ (id%3)*5} q-3 4 -5 0 q-1 -8 1 -${12+(id%3)*5}" fill="${hi}" opacity=".9"/>
+      <path d="M${x} ${top} q1.5 -5 -0.5 -10" stroke="#1b1410" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    if (!on) s += `<path d="M${x-rx} ${top-ry} V${base} A${rx} ${ry} 0 0 0 ${x+rx} ${base} V${top-ry} Z" fill="#000" opacity=".5"/>`;
+    if (on) s += `
+      <path d="M${x-rx} ${top} V${top+h*.55} H${x+rx} V${top} Z" fill="url(#waxglow)" style="mix-blend-mode:screen"/>
+      <ellipse cx="${x}" cy="${top}" rx="${rx}" ry="${ry}" fill="url(#pool)"/>
+      <circle class="light" cx="${x}" cy="${top-26}" r="90" fill="url(#halo)"/>
+      <g class="flame f${(id%4)+1}">
+        <path d="M${x} ${top-52} C ${x+13} ${top-30}, ${x+10} ${top-8}, ${x} ${top-7} C ${x-10} ${top-8}, ${x-13} ${top-30}, ${x} ${top-52} Z" fill="url(#flo)"/>
+        <path d="M${x} ${top-38} C ${x+6} ${top-24}, ${x+5} ${top-12}, ${x} ${top-11} C ${x-5} ${top-12}, ${x-6} ${top-24}, ${x} ${top-38} Z" fill="url(#fli)"/>
+        <ellipse cx="${x}" cy="${top-11}" rx="3" ry="4" fill="#5a8cff" opacity=".7"/>
+      </g>`;
+    return s + `</g>`;
+  };
+  const cs = C.map((c,i)=>{ const [x,y]=P(c.a,0,4); return {i, x, y, back: Math.sin(c.a)<0, ...c}; });
+
+  // warm light spill on foliage from lit candles
+  const glows = cs.filter(c=>c.i<lit).map(c=>`<ellipse class="light" cx="${c.x}" cy="${c.y-40}" rx="230" ry="150" fill="url(#spill)"/>`).join('')
+              + (christ ? `<ellipse class="light" cx="${cx}" cy="${cy-60}" rx="260" ry="170" fill="url(#spill)"/>` : '');
+
+  const backN = needles.filter(n=>!n.front).map(nd).join('');
+  const frontN = needles.filter(n=>n.front).map(nd).join('');
+  const backC = cs.filter(c=>c.back).map(c=>candle(c.i,c.x,c.y,30,120,c.col,c.hi,c.i<lit)).join('');
+  const frontC = cs.filter(c=>!c.back).map(c=>candle(c.i,c.x,c.y,30,120,c.col,c.hi,c.i<lit)).join('');
+  // tufts that tuck over each front candle base
+  let tufts = '';
+  cs.filter(c=>!c.back).forEach(c=>{ for(let k=0;k<26;k++){ const x=c.x+(rnd()-.5)*44, y=c.y+6+rnd()*12, an=rnd()*Math.PI, l=8+rnd()*8;
+    tufts += nd({x,y,ang:an,len:l,c:greens[2+Math.floor(rnd()*4)]}); }});
+  const christC = candle(9, cx, cy+8, 40, 170, '#efe7d6', '#fffaf0', christ);
+
+  return `
+    <defs>
+      <radialGradient id="flo" cx="50%" cy="75%" r="65%"><stop offset="0" stop-color="#fff6d8"/><stop offset=".5" stop-color="#ffc94d"/><stop offset="1" stop-color="#ff7417" stop-opacity=".0"/></radialGradient>
+      <radialGradient id="fli" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fff1b8" stop-opacity=".6"/></radialGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#ffc867" stop-opacity=".55"/><stop offset=".4" stop-color="#ffb24a" stop-opacity=".12"/><stop offset="1" stop-color="#ffb24a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="waxglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb060" stop-opacity=".75"/><stop offset=".35" stop-color="#ff8a3a" stop-opacity=".25"/><stop offset="1" stop-color="#ff8a3a" stop-opacity="0"/></linearGradient>
+      <radialGradient id="spill"><stop offset="0" stop-color="#ffa64a" stop-opacity=".34"/><stop offset=".5" stop-color="#ff8a30" stop-opacity=".10"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      <radialGradient id="pool"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".8"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="berry" cx="40%" cy="35%"><stop offset="0" stop-color="#c8323a"/><stop offset=".55" stop-color="#7a0d16"/><stop offset="1" stop-color="#2a0306"/></radialGradient>
+      <radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      ${defs.join('')}
+    </defs>
+    <ellipse cx="${cx}" cy="${cy+22}" rx="${R+70}" ry="${(R+70)*SQ}" fill="url(#shadow)"/>
+    <path d="M${cx-R} ${cy} A${R} ${R*SQ} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="#0b2618" stroke-width="46"/>
+    ${backN}${decoBack.join('')}
+    ${backC}${christC}
+    <path d="M${cx-R} ${cy} A${R} ${R*SQ} 0 0 0 ${cx+R} ${cy}" fill="none" stroke="#0b2618" stroke-width="46"/>
+    ${frontN}${decoFront.join('')}
+    ${frontC}${tufts}
+    <g style="mix-blend-mode:screen">${glows}</g>`;
+}
+
+/* candlelight flicker: each light breathes on its own irregular rhythm */
+function flickerLights(t){
+  document.querySelectorAll('#wreath .light').forEach((el,i)=>{
+    const k = i*1.7;
+    const v = .82 + .10*Math.sin(t/430+k) + .06*Math.sin(t/170+k*2.3) + .04*Math.sin(t/77+k*5.1);
+    el.style.opacity = v.toFixed(3);
+  });
+}
+
+/* ---------- Stockings ---------- */
+function renderStockings(){
+  const colors = ['#b3262e','#1f5a3c','#b3262e','#1f5a3c','#b3262e','#1f5a3c'];
+  $('stockings').innerHTML = CONFIG.stockings.slice(0,6).map((n,i)=>`
+    <div class="stocking">
+      <svg viewBox="0 0 60 110">
+        <line x1="30" y1="0" x2="30" y2="10" stroke="#c9a24a" stroke-width="2"/>
+        <path d="M12 10 H48 V70 Q48 80 40 86 L22 102 Q10 110 4 100 Q0 92 10 84 L12 82 Z" fill="${colors[i]}"/>
+        <rect x="9" y="10" width="42" height="22" rx="4" fill="#f6efe1"/>
+      </svg>
+      <div class="name">${n}</div>
+    </div>`).join('');
+  $('fire-msg').textContent = CONFIG.fireMessage;
+}
+
+/* =====================================================================
+   Snow
+   ===================================================================== */
+const sc = $('snow'), sx = sc.getContext('2d');
+let flakes = [];
+function sizeSnow(){
+  sc.width = innerWidth; sc.height = innerHeight;
+  flakes = Array.from({length: CONFIG.snowflakes}, () => newFlake(true));
+}
+function newFlake(anywhere){
+  const big = Math.random() < .05;
+  const r = big ? Math.random()*5 + 5 : Math.random()*2.6 + .6;
+  return { x: Math.random()*sc.width, y: anywhere ? Math.random()*sc.height : -10,
+    r, big, vy: big ? 1.6 + Math.random() : r*.35 + .25, phase: Math.random()*6.28, sway: Math.random()*.6 + .2, a: big ? .22 : Math.random()*.5 + .35 };
+}
+function drawSnow(t){
+  sx.clearRect(0,0,sc.width,sc.height);
+  for (const f of flakes){
+    f.y += f.vy; f.x += Math.sin(t/1600 + f.phase)*f.sway*.5;
+    if (f.y > sc.height + 5) Object.assign(f, newFlake(false));
+    sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 6.283);
+    if (f.big){ const gr = sx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r); gr.addColorStop(0,`rgba(255,255,255,${f.a})`); gr.addColorStop(1,'rgba(255,255,255,0)'); sx.fillStyle = gr; }
+    else sx.fillStyle = `rgba(255,255,255,${f.a})`;
+    sx.fill();
+  }
+}
+
+/* =====================================================================
+   Fire
+   ===================================================================== */
+const fc = $('fire'), fx = fc.getContext('2d');
+let sparks = [];
+function sizeFire(){ const r = fc.getBoundingClientRect(); fc.width = r.width || 600; fc.height = r.height || 400; }
+function newSpark(){
+  const w = fc.width;
+  return { x: w/2 + (Math.random()-.5)*w*.55, y: fc.height*.86, vx:(Math.random()-.5)*.4,
+    vy: -(Math.random()*1.6 + 1.2)*(fc.height/400), life: 1, decay: Math.random()*.014 + .010,
+    size: (Math.random()*28 + 22)*(fc.width/600) };
+}
+function drawFire(){
+  const w = fc.width, h = fc.height;
+  fx.globalCompositeOperation = 'source-over';
+  fx.fillStyle = 'rgba(11,6,4,0.35)'; fx.fillRect(0,0,w,h);
+  fx.globalCompositeOperation = 'lighter';
+  while (sparks.length < CONFIG.fireParticles) sparks.push(newSpark());
+  for (let i = sparks.length-1; i >= 0; i--){
+    const p = sparks[i];
+    p.x += p.vx + (w/2 - p.x)*0.004; p.y += p.vy; p.life -= p.decay;
+    if (p.life <= 0){ sparks[i] = newSpark(); continue; }
+    const r = p.size * p.life;
+    const g = fx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+    const hue = 15 + p.life*30;
+    g.addColorStop(0, `hsla(${hue+10},100%,70%,${.30*p.life})`);
+    g.addColorStop(.5, `hsla(${hue},100%,50%,${.16*p.life})`);
+    g.addColorStop(1, 'hsla(0,100%,40%,0)');
+    fx.fillStyle = g; fx.beginPath(); fx.arc(p.x,p.y,r,0,6.283); fx.fill();
+  }
+  // logs
+  fx.globalCompositeOperation = 'source-over';
+  fx.fillStyle = '#3a2214';
+  fx.save(); fx.translate(w/2, h*.9);
+  fx.rotate(-.12); fx.fillRect(-w*.32, -h*.04, w*.64, h*.08);
+  fx.rotate(.24);  fx.fillRect(-w*.30, -h*.035, w*.6, h*.07);
+  fx.restore();
+  fx.fillStyle = 'rgba(255,120,30,.35)'; fx.fillRect(w*.2, h*.94, w*.6, h*.06);
+}
+
+/* =====================================================================
+   Scene rotation
+   ===================================================================== */
+let scenes = ['countdown','advent','fireplace'];
+if (CONFIG.photos.length) scenes.push('photos');
+let cur = 0, paused = false, sceneTimer, photoIdx = 0, photoTimer;
+$('dots').innerHTML = scenes.map(()=>'<span></span>').join('');
+
+function show(i){
+  cur = (i + scenes.length) % scenes.length;
+  document.querySelectorAll('.scene').forEach(el => el.classList.toggle('active', el.id === scenes[cur]));
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on', k===cur));
+  $('glowWrap').style.opacity = scenes[cur]==='fireplace' ? 1 : 0;
+  sc.style.opacity = scenes[cur]==='advent' ? 0 : 1;
+  if (scenes[cur]==='fireplace') sizeFire();
+  if (scenes[cur]==='advent') renderAdvent();
+  clearInterval(photoTimer);
+  if (scenes[cur]==='photos'){ nextPhoto(); photoTimer = setInterval(nextPhoto, CONFIG.photoSeconds*1000); }
+  clearTimeout(sceneTimer);
+  const dur = scenes[cur]==='photos' ? Math.max(CONFIG.sceneSeconds, CONFIG.photos.length*CONFIG.photoSeconds) : CONFIG.sceneSeconds;
+  if (!paused) sceneTimer = setTimeout(()=>show(cur+1), dur*1000);
+}
+function nextPhoto(){
+  const img = $('photo'); img.style.opacity = 0;
+  setTimeout(()=>{ img.src = CONFIG.photos[photoIdx++ % CONFIG.photos.length]; img.onload = ()=> img.style.opacity = 1; }, 600);
+}
+
+// Keyboard: ← → to switch scenes, P to pause rotation
+addEventListener('keydown', e => {
+  if (e.key==='ArrowRight') show(cur+1);
+  if (e.key==='ArrowLeft')  show(cur-1);
+  if (e.key.toLowerCase()==='p'){ paused = !paused; show(cur); }
+});
+
+/* =====================================================================
+   Main loop
+   ===================================================================== */
+function frame(t){
+  drawSnow(t);
+  if (scenes[cur]==='fireplace') drawFire();
+  if (scenes[cur]==='advent') flickerLights(t);
+  requestAnimationFrame(frame);
+}
+
+addEventListener('resize', ()=>{ sizeSnow(); sizeFire(); });
+sizeSnow(); renderStockings(); renderAdvent(); buildCountdownScene();
+tickClock(); tickCountdown(); loadWeather();
+setInterval(()=>{ tickClock(); tickCountdown(); }, 1000);
+setInterval(loadWeather, 30*60*1000);
+// Reload once a night so the date, Advent week and verse roll over cleanly
+setInterval(()=>{ const n=new Date(); if(n.getHours()===3 && n.getMinutes()===0) location.reload(); }, 60*1000);
+show(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
