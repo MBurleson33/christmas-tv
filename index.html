@@ -39,8 +39,18 @@
   .dots span.on{background:var(--gold)}
 
   /* ---------- Countdown ---------- */
-  #countdown{justify-content:flex-start;background:linear-gradient(#02060d 0%, #071426 45%, #0e2240 75%, #16304f 100%)}
+  #countdown{justify-content:flex-start}
   #cd-stars, #cd-bokeh{position:absolute;inset:0;pointer-events:none}
+  #countdown{background:#02060d}
+  #countdown .bg{position:absolute;inset:0;opacity:0;transition:opacity 4s ease}
+  #countdown .bg.on{opacity:1}
+  #countdown .bg .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .bg[data-bg="cabin"]{background:linear-gradient(#02060d 0%, #071426 45%, #0e2240 75%, #16304f 100%)}
+  .bg[data-bg="bethlehem"]{background:linear-gradient(#05061a 0%, #141238 40%, #3a2550 70%, #8a4f4a 92%, #b0684e 100%)}
+  .bg[data-bg="candles"]{background:radial-gradient(ellipse 80% 60% at 50% 100%, #2a1608 0%, #120904 45%, #040201 100%)}
+  .bg[data-bg="twilight"]{background:linear-gradient(#0d1233 0%, #2c2f6b 35%, #7a5d93 58%, #e39b98 72%, #f6c2a0 76%)}
+  .cvig{background:radial-gradient(ellipse 90% 85% at 50% 60%, transparent 45%, rgba(0,0,0,.7) 100%)}
+  .evestar{position:absolute;left:24vw;top:22vh;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px rgba(255,240,220,.6)}
   .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 4s ease-in-out infinite alternate}
   @keyframes tw{from{opacity:.15}to{opacity:.8}}
   .moon{position:absolute;left:14vw;top:17vh;width:5.5vw;height:5.5vw;border-radius:50%;
@@ -124,10 +134,12 @@
 
 <!-- SCENE: Countdown -->
 <section class="scene" id="countdown">
-  <div id="cd-stars"></div>
-  <div class="moon"></div>
-  <svg id="cd-land" viewBox="0 0 1920 560" preserveAspectRatio="xMidYMax slice"></svg>
-  <div id="cd-bokeh"></div>
+  <div class="bg" data-bg="cabin">
+    <div id="cd-stars"></div>
+    <div class="moon"></div>
+    <svg id="cd-land" viewBox="0 0 1920 560" preserveAspectRatio="xMidYMax slice"></svg>
+    <div id="cd-bokeh"></div>
+  </div>
   <div class="cd-wrap">
     <div class="eyebrow" id="cd-eyebrow">The countdown</div>
     <div class="cd-days" id="cd-d">0</div>
@@ -184,7 +196,9 @@ const CONFIG = {
   stockings: ["Dad", "Mom", "Kid 1", "Kid 2"],   // names on the stockings (up to ~6)
   fireMessage: "Gather 'round",
   latitude: 35.4676, longitude: -97.5164,          // Oklahoma City (for weather)
-  scenes: ["countdown"],                            // which screens to show; add "advent", "fireplace" to rotate
+  scenes: ["countdown"],
+  backgrounds: ["cabin", "bethlehem", "candles", "twilight"], // countdown backdrops, cycled in this order
+  backgroundMinutes: 60,                            // how often the backdrop changes                            // which screens to show; add "advent", "fireplace" to rotate
   sceneSeconds: 40,                                 // how long each scene shows (only matters with 2+ scenes)
   photos: [],                                       // e.g. ["photos/1.jpg","photos/2.jpg"] — put files next to index.html
   photoSeconds: 8,
@@ -510,7 +524,7 @@ function buildWreath(lit, christ){
 
 /* candlelight flicker: each light breathes on its own irregular rhythm */
 function flickerLights(t){
-  document.querySelectorAll('#wreath .light').forEach((el,i)=>{
+  document.querySelectorAll('.scene.active .light').forEach((el,i)=>{
     const k = i*1.7;
     const v = .82 + .10*Math.sin(t/430+k) + .06*Math.sin(t/170+k*2.3) + .04*Math.sin(t/77+k*5.1);
     el.style.opacity = v.toFixed(3);
@@ -530,6 +544,166 @@ function renderStockings(){
       <div class="name">${n}</div>
     </div>`).join('');
   $('fire-msg').textContent = CONFIG.fireMessage;
+}
+
+/* =====================================================================
+   Countdown backdrops — one is chosen each hour and cross-fades in.
+   Preview any of them with ?bg=cabin | bethlehem | candles | twilight
+   ===================================================================== */
+const pineTree = (x, base, h, fill, snow) => {
+  const w = h*.42; let d = '', sn = '';
+  for (let t=0;t<5;t++){
+    const top = base - h + t*h*.16, bot = top + h*.3, hw = w*(.22 + t*.2)/2;
+    d += `M${x} ${top} L${x-hw} ${bot} Q${x} ${bot-h*.05} ${x+hw} ${bot} Z `;
+    if (snow) sn += `M${x} ${top+1} L${x-hw*.9} ${bot-h*.015} Q${x-hw*.55} ${bot-h*.05} ${x-hw*.05} ${top+h*.09} Z `;
+  }
+  d += `M${x-h*.025} ${base-h*.05} h${h*.05} v${h*.08} h-${h*.05} Z`;
+  return `<path d="${d}" fill="${fill}"/>` + (snow ? `<path d="${sn}" fill="${snow}"/>` : '');
+};
+const starField = (rnd, n, maxTop) => {
+  let st = '';
+  for (let i=0;i<n;i++){ const sz = rnd()<.15 ? 3 : 2;
+    st += `<div class="star" style="left:${(rnd()*100).toFixed(2)}vw;top:${(rnd()*maxTop).toFixed(2)}vh;width:${sz}px;height:${sz}px;animation-delay:-${(rnd()*4).toFixed(1)}s;animation-duration:${(3+rnd()*4).toFixed(1)}s"></div>`; }
+  return `<div class="layer">${st}</div>`;
+};
+
+function buildBethlehem(){
+  let seed = 11; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const W = 1920, H = 1080;
+  let g = `<defs>
+    <radialGradient id="bStar"><stop offset="0" stop-color="#fffef5"/><stop offset=".08" stop-color="#fff3cf" stop-opacity=".9"/><stop offset=".3" stop-color="#ffd890" stop-opacity=".25"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bWin"><stop offset="0" stop-color="#ffb85a" stop-opacity=".5"/><stop offset="1" stop-color="#ffb85a" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  const sx = 330, sy = 230;
+  // light beam down to the town
+  g += `<path d="M${sx-6} ${sy} L${sx-70} ${H} L${sx+70} ${H} L${sx+6} ${sy} Z" fill="url(#bRay)" opacity=".35"/>`;
+  g += `<g class="light"><circle cx="${sx}" cy="${sy}" r="230" fill="url(#bStar)"/>
+    <path d="M${sx} ${sy-150} L${sx+5} ${sy-5} L${sx+150} ${sy} L${sx+5} ${sy+5} L${sx} ${sy+260} L${sx-5} ${sy+5} L${sx-150} ${sy} L${sx-5} ${sy-5} Z" fill="#fffbe8" opacity=".85"/>
+    <path d="M${sx} ${sy-60} L${sx+3} ${sy-3} L${sx+60} ${sy} L${sx+3} ${sy+3} L${sx} ${sy+60} L${sx-3} ${sy+3} L${sx-60} ${sy} L${sx-3} ${sy-3} Z" fill="#fff" transform="rotate(45 ${sx} ${sy})" opacity=".6"/>
+    <circle cx="${sx}" cy="${sy}" r="9" fill="#fff"/></g>`;
+  // far hills
+  g += `<path d="M0 ${H} L0 820 C 300 760, 600 800, 900 770 S 1500 740, ${W} 790 L${W} ${H} Z" fill="#2a1d3a"/>`;
+  // town silhouette
+  let town = '', wins = '';
+  let x = 120;
+  while (x < 1400){
+    const w = 50 + rnd()*90, h = 40 + rnd()*90, base = 880 + rnd()*12;
+    town += `<rect x="${x.toFixed(0)}" y="${(base-h).toFixed(0)}" width="${w.toFixed(0)}" height="${(h+40).toFixed(0)}" fill="#150d1f"/>`;
+    if (rnd()<.2) town += `<path d="M${x+w*.15} ${base-h} A${w*.35} ${w*.35} 0 0 1 ${x+w*.85} ${base-h} Z" fill="#150d1f"/>`;
+    const nw = Math.floor(rnd()*3);
+    for (let k=0;k<nw;k++){ const wx = x + 8 + rnd()*(w-22), wy = base - h + 12 + rnd()*(h-30);
+      wins += `<circle cx="${wx+5}" cy="${wy+6}" r="22" fill="url(#bWin)"/><rect class="win" x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="10" height="13" rx="5" fill="#ffc369"/>`; }
+    x += w + rnd()*14;
+  }
+  g += town + wins;
+  // palms
+  const palm = (px, base, h, lean) => {
+    const tx = px + lean, ty = base - h;
+    let p = `<path d="M${px} ${base} Q${px+lean*.2} ${base-h*.5} ${tx} ${ty}" stroke="#100a17" stroke-width="9" fill="none"/>`;
+    for (let k=0;k<7;k++){ const a = -Math.PI + k*Math.PI/6 + (rnd()-.5)*.3, L = 70 + rnd()*30;
+      const ex = tx + Math.cos(a)*L, ey = ty + Math.sin(a)*L*.5 + 25;
+      p += `<path d="M${tx} ${ty} Q${tx+Math.cos(a)*L*.5} ${ty+Math.sin(a)*L*.5-25} ${ex.toFixed(0)} ${ey.toFixed(0)}" stroke="#100a17" stroke-width="7" fill="none" stroke-linecap="round"/>`; }
+    return p;
+  };
+  g += palm(1480, 930, 220, 30) + palm(1560, 940, 170, -25) + palm(70, 940, 200, 25);
+  // near dunes
+  g += `<path d="M0 ${H} L0 900 C 400 860, 800 940, 1200 900 S 1700 870, ${W} 910 L${W} ${H} Z" fill="#0d0814"/>`;
+  return starField(rnd, 160, 70) + `<svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg>`;
+}
+
+function buildCandles(){
+  let seed = 21; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const W = 1920, H = 1080;
+  let g = `<defs>
+    <radialGradient id="kFlo" cx="50%" cy="75%" r="65%"><stop offset="0" stop-color="#fff6d8"/><stop offset=".5" stop-color="#ffc94d"/><stop offset="1" stop-color="#ff7417" stop-opacity="0"/></radialGradient>
+    <radialGradient id="kFli" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff1b8" stop-opacity=".6"/></radialGradient>
+    <radialGradient id="kHalo"><stop offset="0" stop-color="#ffc867" stop-opacity=".5"/><stop offset=".35" stop-color="#ffb24a" stop-opacity=".12"/><stop offset="1" stop-color="#ffb24a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="kSpill"><stop offset="0" stop-color="#ff9d40" stop-opacity=".22"/><stop offset="1" stop-color="#ff9d40" stop-opacity="0"/></radialGradient>
+    <linearGradient id="kWax" x1="0" x2="1"><stop offset="0" stop-color="#8a7a63"/><stop offset=".3" stop-color="#f3e8d2"/><stop offset=".6" stop-color="#d9cbb0"/><stop offset="1" stop-color="#3b3226"/></linearGradient>
+    <linearGradient id="kWaxGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb060" stop-opacity=".7"/><stop offset=".4" stop-color="#ff8a3a" stop-opacity=".15"/><stop offset="1" stop-color="#ff8a3a" stop-opacity="0"/></linearGradient>
+  </defs>`;
+  // warm room glow behind the candles
+  g += `<ellipse class="light" cx="960" cy="900" rx="1100" ry="520" fill="url(#kSpill)"/>`;
+  // pillar candles across the bottom
+  const C = [[430,170,58],[640,250,66],[860,140,54],[1080,300,70],[1290,200,60],[1500,120,52]];
+  C.forEach(([x,h,w],i)=>{
+    const base = 1000, top = base - h, rx = w/2, ry = w*.16;
+    g += `<path d="M${x-rx} ${top} V${base} A${rx} ${ry} 0 0 0 ${x+rx} ${base} V${top} Z" fill="url(#kWax)"/>
+      <path d="M${x-rx} ${top} V${top+h*.5} H${x+rx} V${top} Z" fill="url(#kWaxGlow)" style="mix-blend-mode:screen"/>
+      <ellipse cx="${x}" cy="${top}" rx="${rx}" ry="${ry}" fill="#f6ead2"/>
+      <ellipse cx="${x}" cy="${top+2}" rx="${rx-6}" ry="${ry-3}" fill="#ffd9a0" opacity=".55"/>
+      <path d="M${x} ${top} q1.5 -6 -.5 -12" stroke="#1b1410" stroke-width="2.4" fill="none"/>
+      <circle class="light" cx="${x}" cy="${top-30}" r="130" fill="url(#kHalo)"/>
+      <g class="flame f${(i%4)+1}">
+        <path d="M${x} ${top-62} C ${x+15} ${top-36}, ${x+12} ${top-10}, ${x} ${top-8} C ${x-12} ${top-10}, ${x-15} ${top-36}, ${x} ${top-62} Z" fill="url(#kFlo)"/>
+        <path d="M${x} ${top-44} C ${x+7} ${top-28}, ${x+6} ${top-14}, ${x} ${top-13} C ${x-6} ${top-14}, ${x-7} ${top-28}, ${x} ${top-44} Z" fill="url(#kFli)"/>
+        <ellipse cx="${x}" cy="${top-13}" rx="3.5" ry="4.5" fill="#5a8cff" opacity=".7"/></g>`;
+  });
+  // pine garland along the bottom edge
+  const greens = ['#050f09','#08170e','#0c2014','#11291a','#173320','#1f3f28'];
+  let nd = '';
+  for (let i=0;i<2600;i++){
+    const x = rnd()*W, y = 1010 + Math.pow(rnd(),.8)*90 - Math.sin(x/W*Math.PI*3)*10;
+    const a = (rnd()-.5)*2.6 - Math.PI/2, L = 12 + rnd()*16, c = greens[Math.floor(rnd()*greens.length)];
+    nd += `<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x+Math.cos(a)*L).toFixed(0)}" y2="${(y+Math.sin(a)*L).toFixed(0)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  for (let i=0;i<14;i++){ const x = 60 + rnd()*1800, y = 1030 + rnd()*30;
+    nd += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="7" fill="#7a0d16"/><circle cx="${(x+9).toFixed(0)}" cy="${(y-4).toFixed(0)}" r="6" fill="#5e0911"/><circle cx="${(x-2).toFixed(0)}" cy="${(y-3).toFixed(0)}" r="1.6" fill="#ffd9a8" opacity=".45"/>`; }
+  g += nd;
+  // soft warm bokeh in the dark
+  let bk = '';
+  for (let i=0;i<14;i++){ const sz = 3 + rnd()*6;
+    bk += `<div class="bokeh" style="left:${(rnd()*95).toFixed(1)}vw;top:${(rnd()*55).toFixed(1)}vh;width:${sz.toFixed(1)}vw;height:${sz.toFixed(1)}vw;opacity:${(.04+rnd()*.08).toFixed(2)};animation-duration:${(16+rnd()*14).toFixed(0)}s"></div>`; }
+  return `<div class="layer">${bk}</div><svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg><div class="layer cvig"></div>`;
+}
+
+function buildTwilight(){
+  let seed = 5; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const W = 1920, H = 1080;
+  let g = `<defs>
+    <linearGradient id="tLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9a7a0" stop-opacity=".55"/><stop offset=".4" stop-color="#5d5d95" stop-opacity=".5"/><stop offset="1" stop-color="#1b2347"/></linearGradient>
+    <linearGradient id="tSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8d4ea"/><stop offset="1" stop-color="#8d8fb8"/></linearGradient>
+    <radialGradient id="tSun"><stop offset="0" stop-color="#ffd2a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffd2a8" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  g += `<ellipse cx="960" cy="760" rx="900" ry="200" fill="url(#tSun)"/>`;
+  // mountains
+  g += `<g transform="translate(0 158) scale(1 .8)"><path d="M0 760 L180 600 L300 680 L470 520 L640 690 L760 620 L900 720 L1080 560 L1240 700 L1380 610 L1560 720 L1700 590 L1920 730 L1920 790 L0 790 Z" fill="#4b4a7c" opacity=".85"/>
+        <path d="M470 520 L520 575 L495 570 L470 600 L440 560 Z M1080 560 L1130 620 L1100 612 L1075 640 L1040 600 Z M1700 590 L1745 640 L1715 632 L1690 655 L1660 620 Z" fill="#e6dff3" opacity=".7"/></g>`;
+  // lake + reflection of mountains
+  g += `<rect x="0" y="790" width="${W}" height="${H-790}" fill="url(#tLake)"/>
+        <path transform="translate(0 158) scale(1 .8)" d="M0 790 L180 900 L300 850 L470 950 L640 845 L760 885 L900 830 L1080 930 L1240 840 L1380 895 L1560 830 L1700 910 L1920 820 L1920 790 Z" fill="#4b4a7c" opacity=".3"/>`;
+  for (let i=0;i<10;i++){ const y = 820 + i*24 + rnd()*10; g += `<rect x="${(rnd()*1400).toFixed(0)}" y="${y.toFixed(0)}" width="${(200+rnd()*400).toFixed(0)}" height="2" fill="#ffd8c8" opacity="${(.08+rnd()*.12).toFixed(2)}"/>`; }
+  // shores + pines on both sides
+  g += `<path d="M0 ${H} L0 780 C 200 770, 420 820, 560 870 C 640 900, 620 1000, 700 ${H} Z" fill="url(#tSnow)"/>
+        <path d="M${W} ${H} L${W} 790 C 1700 790, 1500 840, 1400 900 C 1320 950, 1340 1020, 1260 ${H} Z" fill="url(#tSnow)"/>`;
+  let t = '';
+  for (let x=-20; x<520; x+=30+rnd()*40) t += pineTree(x, 800 + x*.12 + rnd()*20, 180+rnd()*180, '#141633', 'rgba(230,225,245,.22)');
+  for (let x=1440; x<W+20; x+=30+rnd()*40) t += pineTree(x, 830 - (x-1440)*.06 + rnd()*20, 180+rnd()*200, '#141633', 'rgba(230,225,245,.22)');
+  g += t + pineTree(80, 1120, 640, '#0b0c22', 'rgba(230,225,245,.2)') + pineTree(1850, 1130, 680, '#0b0c22', 'rgba(230,225,245,.2)');
+  return starField(rnd, 50, 30) + `<div class="evestar"></div><svg class="layer" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">${g}</svg>`;
+}
+
+const BACKDROPS = { cabin: null, bethlehem: buildBethlehem, candles: buildCandles, twilight: buildTwilight };
+const SNOWY = { cabin: true, twilight: true };
+let currentBg = null;
+function pickBackdrop(){
+  const list = (CONFIG.backgrounds || ['cabin']).filter(b => b in BACKDROPS);
+  const forced = new URLSearchParams(location.search).get('bg');
+  const name = (forced && forced in BACKDROPS) ? forced
+    : list[Math.floor(Date.now() / (CONFIG.backgroundMinutes*60000)) % list.length];
+  if (name === currentBg) return;
+  currentBg = name;
+  document.querySelectorAll('#countdown .bg').forEach(el => el.classList.toggle('on', el.dataset.bg === name));
+  if (scenes[cur] === 'countdown') sc.style.opacity = SNOWY[name] ? 1 : 0;
+}
+function buildBackdrops(){
+  for (const [name, fn] of Object.entries(BACKDROPS)){
+    if (!fn) continue;
+    const el = document.createElement('div');
+    el.className = 'bg'; el.dataset.bg = name; el.innerHTML = fn();
+    $('countdown').insertBefore(el, $('countdown').querySelector('.cd-wrap'));
+  }
 }
 
 /* =====================================================================
@@ -612,7 +786,7 @@ function show(i){
   document.querySelectorAll('.scene').forEach(el => el.classList.toggle('active', el.id === scenes[cur]));
   [...$('dots').children].forEach((d,k)=>d.classList.toggle('on', k===cur));
   $('glowWrap').style.opacity = scenes[cur]==='fireplace' ? 1 : 0;
-  sc.style.opacity = scenes[cur]==='advent' ? 0 : 1;
+  sc.style.opacity = scenes[cur]==='advent' ? 0 : (scenes[cur]==='countdown' && currentBg && !SNOWY[currentBg]) ? 0 : 1;
   if (scenes[cur]==='fireplace') sizeFire();
   if (scenes[cur]==='advent') renderAdvent();
   clearInterval(photoTimer);
@@ -639,18 +813,20 @@ addEventListener('keydown', e => {
 function frame(t){
   drawSnow(t);
   if (scenes[cur]==='fireplace') drawFire();
-  if (scenes[cur]==='advent') flickerLights(t);
+  flickerLights(t);
   requestAnimationFrame(frame);
 }
 
 addEventListener('resize', ()=>{ sizeSnow(); sizeFire(); });
-sizeSnow(); renderStockings(); renderAdvent(); buildCountdownScene();
+sizeSnow(); renderStockings(); renderAdvent(); buildCountdownScene(); buildBackdrops();
 tickClock(); tickCountdown(); loadWeather();
 setInterval(()=>{ tickClock(); tickCountdown(); }, 1000);
 setInterval(loadWeather, 30*60*1000);
 // Reload once a night so the date, Advent week and verse roll over cleanly
 setInterval(()=>{ const n=new Date(); if(n.getHours()===3 && n.getMinutes()===0) location.reload(); }, 60*1000);
 show(0);
+pickBackdrop();
+setInterval(pickBackdrop, 30*1000);
 requestAnimationFrame(frame);
 </script>
 </body>
