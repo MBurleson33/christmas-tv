@@ -184,7 +184,8 @@ const CONFIG = {
   stockings: ["Dad", "Mom", "Kid 1", "Kid 2"],   // names on the stockings (up to ~6)
   fireMessage: "Gather 'round",
   latitude: 35.4676, longitude: -97.5164,          // Oklahoma City (for weather)
-  sceneSeconds: 40,                                 // how long each scene shows
+  scenes: ["countdown"],                            // which screens to show; add "advent", "fireplace" to rotate
+  sceneSeconds: 40,                                 // how long each scene shows (only matters with 2+ scenes)
   photos: [],                                       // e.g. ["photos/1.jpg","photos/2.jpg"] — put files next to index.html
   photoSeconds: 8,
   snowflakes: 160,                                  // lower this (e.g. 80) on an older Pi
@@ -601,10 +602,10 @@ function drawFire(){
 /* =====================================================================
    Scene rotation
    ===================================================================== */
-let scenes = ['countdown','advent','fireplace'];
+let scenes = CONFIG.scenes.slice();
 if (CONFIG.photos.length) scenes.push('photos');
 let cur = 0, paused = false, sceneTimer, photoIdx = 0, photoTimer;
-$('dots').innerHTML = scenes.map(()=>'<span></span>').join('');
+$('dots').innerHTML = scenes.length > 1 ? scenes.map(()=>'<span></span>').join('') : '';
 
 function show(i){
   cur = (i + scenes.length) % scenes.length;
@@ -618,7 +619,7 @@ function show(i){
   if (scenes[cur]==='photos'){ nextPhoto(); photoTimer = setInterval(nextPhoto, CONFIG.photoSeconds*1000); }
   clearTimeout(sceneTimer);
   const dur = scenes[cur]==='photos' ? Math.max(CONFIG.sceneSeconds, CONFIG.photos.length*CONFIG.photoSeconds) : CONFIG.sceneSeconds;
-  if (!paused) sceneTimer = setTimeout(()=>show(cur+1), dur*1000);
+  if (!paused && scenes.length > 1) sceneTimer = setTimeout(()=>show(cur+1), dur*1000);
 }
 function nextPhoto(){
   const img = $('photo'); img.style.opacity = 0;

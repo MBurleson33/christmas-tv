@@ -2,7 +2,7 @@
 
 Full-screen Christmas display for the living room TV, run on a Raspberry Pi in Chromium kiosk mode.
 
-Rotates between three scenes: a snowy-night countdown to Christmas, a candlelit Advent wreath with a daily verse (WEB), and a fireplace with stockings.
+Shows a snowy-night countdown to Christmas full time. Two more scenes are built in and can be switched on via `CONFIG.scenes`: a candlelit Advent wreath with a daily verse (WEB), and a fireplace with stockings.
 
 Edit the `CONFIG` block near the top of the script in `index.html` (family name, stocking names, location for weather, scene timing, photos).
 
