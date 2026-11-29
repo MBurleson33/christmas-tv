@@ -55,6 +55,9 @@
   .bg[data-bg="frosty"]{background:radial-gradient(ellipse at 50% 70%, #1a1420 0%, #07060a 80%)}
   .bg[data-bg="cocoa"]{background:radial-gradient(ellipse 70% 60% at 60% 60%, #2c170b 0%, #120904 60%, #060302 100%)}
   .bg .photo-wrap{position:absolute;inset:0;overflow:hidden}
+  .cd-wrap .cd-label, .cd-wrap .cd-time, .cd-wrap .eyebrow{text-shadow:0 0 .6vw rgba(0,0,0,.9), 0 0 1.6vw rgba(0,0,0,.7)}
+  .cd-wrap .cd-days{text-shadow:0 0 3vw rgba(255,205,130,.28), 0 .3vw 2vw rgba(0,0,0,.75)}
+  .cd-time i{color:#f0cf7a}
   .bg.has-photo .art{display:none}
   .photo{position:absolute;inset:-2%;background-size:cover;background-position:center;animation:kenburns 90s ease-in-out infinite alternate}
   @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1%,-1%)}}
@@ -1111,16 +1114,16 @@ function pickBackdrop(){
      twinkle = a small light that slowly twinkles
      steam   = rising steam wisps                                            */
 const PHOTO_FX = {
-  cabin:      { snow:true,  spots:[] },
-  cozy:       { fire:true,  spots:[] },
-  wisemen:    { starGlow:true, spots:[] },
-  nativity:   { starGlow:true, spots:[] },
-  shepherds:  { starGlow:true, spots:[] },
-  mainstreet: { snow:true,  spots:[] },
-  barn:       { snow:true,  spots:[] },
-  train:      { snow:true,  spots:[] },
-  frosty:     { frost:true, spots:[] },
-  cocoa:      { fire:true,  spots:[] },
+  cabin: { snow:true, spots:[{type:'flicker',x:67.0,y:78.1,size:7,color:'#ffb257'}, {type:'flicker',x:69.4,y:78.1,size:6,color:'#ffb257'}, {type:'flicker',x:78.6,y:77.4,size:8,color:'#ffb257'}, {type:'flicker',x:66.3,y:67.6,size:4,color:'#ffb257'}, {type:'flicker',x:64.6,y:85.0,size:16,color:'#ff9a40'}] },
+  cozy: { fire:true, spots:[{type:'flicker',x:50.8,y:69.1,size:16,color:'#ff8a2a'}, {type:'flicker',x:50.8,y:73.3,size:26,color:'#ff9a40'}, {type:'flicker',x:35.3,y:76.0,size:5,color:'#ffb257'}, {type:'flicker',x:13.6,y:89.8,size:6,color:'#ffb257'}, {type:'twinkle',x:86.1,y:35.1,size:2.4,color:'#ffd27a'}, {type:'twinkle',x:89.7,y:25.5,size:2.4,color:'#ff6b5c'}, {type:'twinkle',x:93.3,y:42.5,size:2.4,color:'#7fd18a'}, {type:'twinkle',x:96.3,y:31.9,size:2.4,color:'#ffb24d'}, {type:'twinkle',x:87.9,y:48.9,size:2.4,color:'#ffe2a0'}, {type:'twinkle',x:91.5,y:55.3,size:2.4,color:'#ff8a5c'}, {type:'twinkle',x:96.9,y:59.5,size:2.4,color:'#ffd27a'}, {type:'twinkle',x:83.4,y:63.8,size:2.4,color:'#ff6b5c'}, {type:'twinkle',x:94.5,y:14.9,size:2.4,color:'#7fd18a'}, {type:'twinkle',x:90.9,y:8.5,size:2.4,color:'#ffb24d'}, {type:'twinkle',x:98.7,y:46.8,size:2.4,color:'#ffe2a0'}, {type:'twinkle',x:86.7,y:63.8,size:2.4,color:'#ff8a5c'}, {type:'twinkle',x:93.3,y:68.0,size:2.4,color:'#ffd27a'}, {type:'twinkle',x:95.7,y:21.3,size:2.4,color:'#ff6b5c'}, {type:'twinkle',x:88.5,y:40.4,size:2.4,color:'#7fd18a'}, {type:'twinkle',x:28.1,y:44.6,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:37.1,y:39.3,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:46.7,y:38.3,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:56.8,y:38.8,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:66.4,y:39.3,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:74.2,y:44.6,size:1.8,color:'#ffd27a'}] },
+  wisemen: { spots:[{type:'flicker',x:81.9,y:42.3,size:12,color:'#fff0c8'}, {type:'flicker',x:81.9,y:42.3,size:30,color:'#ffcf8a'}, {type:'flicker',x:89.7,y:81.8,size:8,color:'#ffb257'}, {type:'flicker',x:93.3,y:81.3,size:5,color:'#ffb257'}] },
+  nativity: { spots:[{type:'flicker',x:47.6,y:55.3,size:6,color:'#ffb257'}, {type:'flicker',x:50.8,y:77.0,size:14,color:'#ffe0a0'}, {type:'flicker',x:22.1,y:68.5,size:5,color:'#ffb257'}, {type:'flicker',x:28.9,y:84.0,size:5,color:'#ffb257'}, {type:'flicker',x:77.9,y:12.4,size:10,color:'#fff0c8'}, {type:'flicker',x:77.9,y:12.4,size:26,color:'#ffcf8a'}, {type:'flicker',x:88.5,y:59.5,size:9,color:'#ffb257'}] },
+  shepherds: { spots:[{type:'flicker',x:32.3,y:75.5,size:10,color:'#ff9a40'}, {type:'flicker',x:32.3,y:77.6,size:22,color:'#ff8a2a'}, {type:'flicker',x:82.5,y:9.6,size:18,color:'#fff0c8'}, {type:'flicker',x:82.5,y:9.6,size:40,color:'#ffd890'}] },
+  mainstreet: { snow:true, spots:[{type:'flicker',x:16.1,y:18.1,size:9,color:'#ffd890'}, {type:'flicker',x:57.3,y:52.1,size:6,color:'#ffd890'}, {type:'flicker',x:66.0,y:61.1,size:5,color:'#ffd890'}, {type:'twinkle',x:68.8,y:51.9,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:74.8,y:51.2,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:80.7,y:50.5,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:86.7,y:49.4,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:92.7,y:48.4,size:1.8,color:'#ffd27a'}, {type:'twinkle',x:96.9,y:47.6,size:1.8,color:'#ffd27a'}] },
+  barn: { snow:true, spots:[{type:'flicker',x:16.1,y:52.6,size:5,color:'#ffb257'}, {type:'flicker',x:36.2,y:55.3,size:5,color:'#ffb257'}, {type:'flicker',x:25.7,y:41.4,size:7,color:'#ffb257'}, {type:'flicker',x:83.7,y:68.0,size:10,color:'#ffb257'}, {type:'flicker',x:71.5,y:59.5,size:3,color:'#ffb257'}, {type:'flicker',x:83.1,y:60.0,size:3,color:'#ffb257'}, {type:'twinkle',x:3.6,y:55.8,size:1.7,color:'#ffd27a'}, {type:'twinkle',x:8.4,y:49.9,size:1.7,color:'#ff6b5c'}, {type:'twinkle',x:13.2,y:41.4,size:1.7,color:'#7fd18a'}, {type:'twinkle',x:17.3,y:33.5,size:1.7,color:'#ffb24d'}, {type:'twinkle',x:22.7,y:29.8,size:1.7,color:'#ffe2a0'}, {type:'twinkle',x:26.9,y:27.8,size:1.7,color:'#ff8a5c'}, {type:'twinkle',x:31.1,y:31.9,size:1.7,color:'#ffd27a'}, {type:'twinkle',x:34.7,y:37.2,size:1.7,color:'#ff6b5c'}, {type:'twinkle',x:37.1,y:44.6,size:1.7,color:'#7fd18a'}, {type:'twinkle',x:41.9,y:59.5,size:1.7,color:'#ffb24d'}, {type:'twinkle',x:47.2,y:63.8,size:1.7,color:'#ffe2a0'}, {type:'twinkle',x:77.8,y:66.1,size:1.4,color:'#ffd27a'}, {type:'twinkle',x:81.3,y:66.1,size:1.4,color:'#ffd27a'}, {type:'twinkle',x:86.7,y:66.4,size:1.4,color:'#ffd27a'}, {type:'twinkle',x:90.9,y:66.4,size:1.4,color:'#ffd27a'}] },
+  train: { snow:true, spots:[{type:'flicker',x:68.6,y:55.0,size:8,color:'#fff2c8'}, {type:'flicker',x:68.6,y:55.0,size:22,color:'#ffd890'}, {type:'flicker',x:45.5,y:56.3,size:4,color:'#ffb257'}, {type:'flicker',x:33.5,y:60.6,size:5,color:'#ffb257'}, {type:'flicker',x:25.1,y:61.1,size:5,color:'#ffb257'}] },
+  frosty: { spots:[{type:'twinkle',x:37.1,y:54.2,size:4,color:'#ffd27a'}, {type:'twinkle',x:41.1,y:54.4,size:4,color:'#ff6b5c'}, {type:'twinkle',x:41.9,y:59.5,size:4,color:'#7fd18a'}, {type:'twinkle',x:45.2,y:62.2,size:4,color:'#ffb24d'}, {type:'twinkle',x:58.9,y:46.2,size:4,color:'#ffe2a0'}, {type:'twinkle',x:64.0,y:52.1,size:4,color:'#ff8a5c'}, {type:'twinkle',x:70.9,y:59.0,size:4,color:'#ffd27a'}, {type:'twinkle',x:74.5,y:63.2,size:4,color:'#ff6b5c'}, {type:'twinkle',x:70.6,y:40.9,size:4,color:'#7fd18a'}, {type:'twinkle',x:81.6,y:35.6,size:4,color:'#ffb24d'}, {type:'twinkle',x:86.4,y:27.8,size:4,color:'#ffe2a0'}, {type:'twinkle',x:77.2,y:38.8,size:4,color:'#ff8a5c'}, {type:'twinkle',x:74.2,y:74.4,size:4,color:'#ffd27a'}, {type:'twinkle',x:64.0,y:63.2,size:4,color:'#ff6b5c'}] },
+  cocoa: { spots:[{type:'flicker',x:77.5,y:55.3,size:9,color:'#ffb257'}, {type:'flicker',x:77.5,y:59.5,size:22,color:'#ff9a40'}, {type:'steam',x:28.1,y:47.3,size:6}, {type:'steam',x:41.9,y:45.9,size:6}, {type:'twinkle',x:2.4,y:9.6,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:7.8,y:12.2,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:14.4,y:10.6,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:19.7,y:6.4,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:25.1,y:9.6,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:31.7,y:5.8,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:35.9,y:6.9,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:42.5,y:3.2,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:74.2,y:31.9,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:78.3,y:37.2,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:84.9,y:24.4,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:90.9,y:28.7,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:95.7,y:35.1,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:98.7,y:55.3,size:2.6,color:'#ffd27a'}, {type:'twinkle',x:86.7,y:52.1,size:2.6,color:'#ffd27a'}] },
 };
 const hasPhoto = {};
 function isSnowy(name){ return hasPhoto[name] ? !!(PHOTO_FX[name]||{}).snow : !!SNOWY[name]; }
@@ -1128,16 +1131,16 @@ function isSnowy(name){ return hasPhoto[name] ? !!(PHOTO_FX[name]||{}).snow : !!
 function photoLayer(name){
   const fx = PHOTO_FX[name] || {}, wrap = document.createElement('div');
   wrap.className = 'photo-wrap';
-  let h = `<div class="photo" style="background-image:url('images/${name}.jpg')"></div>`;
-  if (fx.fire) h += `<div class="layer light firelight"></div>`;
-  if (fx.starGlow) h += `<div class="layer light starlight"></div>`;
-  if (fx.frost) h += buildFrosty(true);
+  let h = '', sp_ = '';
   (fx.spots||[]).forEach((sp,i) => {
     const c = sp.color || '#ffb257', sz = sp.size || 6;
-    if (sp.type === 'flicker') h += `<div class="spot light" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz}vw;background:radial-gradient(circle, ${c}cc 0%, ${c}44 35%, ${c}00 70%)"></div>`;
-    if (sp.type === 'twinkle') h += `<div class="spot bulb" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz}vw;filter:blur(.3vw);background:radial-gradient(circle, ${c} 0%, ${c}88 35%, ${c}00 70%);animation-delay:-${(i*0.73)%5}s"></div>`;
-    if (sp.type === 'steam') h += `<svg class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz*2}vw" viewBox="0 0 100 200">${[0,1,2].map(k=>`<path class="steam" style="animation-delay:-${k*1.4}s" d="M${30+k*20} 190 c -18 -30, 18 -50, 0 -80 c -14 -24, 14 -40, 0 -66" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`).join('')}</svg>`;
+    if (sp.type === 'flicker') sp_ += `<div class="spot light" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz}vw;background:radial-gradient(circle, ${c}cc 0%, ${c}44 35%, ${c}00 70%)"></div>`;
+    if (sp.type === 'twinkle') sp_ += `<div class="spot bulb" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz}vw;filter:blur(.3vw);background:radial-gradient(circle, ${c} 0%, ${c}88 35%, ${c}00 70%);animation-delay:-${(i*0.73)%5}s"></div>`;
+    if (sp.type === 'steam') sp_ += `<svg class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz*2}vw" viewBox="0 0 100 200">${[0,1,2].map(k=>`<path class="steam" style="animation-delay:-${k*1.4}s" d="M${30+k*20} 190 c -18 -30, 18 -50, 0 -80 c -14 -24, 14 -40, 0 -66" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`).join('')}</svg>`;
   });
+  h += `<div class="photo" style="background-image:url('images/${name}.jpg')">${sp_}</div>`;
+  if (fx.fire) h += `<div class="layer light firelight"></div>`;
+  if (fx.frost) h += buildFrosty(true);
   h += `<div class="layer scrim"></div>`;
   wrap.innerHTML = h;
   return wrap;
