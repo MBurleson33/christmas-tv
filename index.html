@@ -241,6 +241,7 @@ const CONFIG = {
   backgrounds: ["cabin", "cozy", "wisemen", "barn", "shepherds", "train", "cocoa", "mainstreet", "frosty", "nativity"],
   nativityOnChristmas: true,                        // show the nativity all day Dec 24 & 25 // countdown backdrops, cycled in this order
   backgroundMinutes: 60,                            // how often the backdrop changes                            // which screens to show; add "advent", "fireplace" to rotate
+  showHours: false,                                 // show the hours/min/sec line under the day count
   sceneSeconds: 40,                                 // how long each scene shows (only matters with 2+ scenes)
   photos: [],                                       // e.g. ["photos/1.jpg","photos/2.jpg"] — put files next to index.html
   photoSeconds: 8,
@@ -324,20 +325,21 @@ function tickCountdown(){
     $('cd-units').style.display = 'none';
     return;
   }
-  $('cd-d').classList.remove('word'); $('cd-units').style.display = '';
-  if (n > new Date(y, 11, 25)) y++;
-  let diff = Math.max(0, new Date(y, 11, 25) - n);
-  const d = Math.floor(diff/DAY); diff -= d*DAY;
-  const h = Math.floor(diff/3600000); diff -= h*3600000;
-  const m = Math.floor(diff/60000); diff -= m*60000;
-  const sec = Math.floor(diff/1000);
-  const pad = v => String(v).padStart(2,'0');
+  $('cd-d').classList.remove('word');
+  $('cd-units').style.display = CONFIG.showHours ? '' : 'none';
+  // count calendar days (what kids expect): on Nov 28 it's 27, on Dec 24 it's 1
+  const today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  if (today > new Date(y, 11, 25)) y++;
+  const d = Math.round((new Date(y, 11, 25) - today) / DAY);
   $('cd-d').textContent = d;
-  $('cd-h').textContent = pad(h); $('cd-m').textContent = pad(m); $('cd-s').textContent = pad(sec);
-  $('cd-eyebrow').textContent = d === 0 ? 'Christmas Eve' : 'The countdown';
-  $('cd-label').textContent = d === 0 ? 'until Christmas morning' : d === 1 ? 'day until Christmas' : 'days until Christmas';
-  if (d === 0) $('cd-d').textContent = 'Tonight';
-  if (d === 0) $('cd-d').classList.add('word');
+  $('cd-eyebrow').textContent = d === 1 ? 'Christmas Eve' : 'The countdown';
+  $('cd-label').textContent = d === 1 ? 'more sleep until Christmas!' : 'days until Christmas';
+  if (CONFIG.showHours){
+    let diff = Math.max(0, new Date(y, 11, 25) - n);
+    const h = Math.floor(diff/3600000) % 24, m = Math.floor(diff/60000) % 60, sec = Math.floor(diff/1000) % 60;
+    const pad = v => String(v).padStart(2,'0');
+    $('cd-h').textContent = pad(h); $('cd-m').textContent = pad(m); $('cd-s').textContent = pad(sec);
+  }
 }
 
 /* ---------- Countdown scenery (built once) ---------- */
