@@ -43,8 +43,11 @@
   #countdown{justify-content:flex-start}
   #cd-stars, #cd-bokeh{position:absolute;inset:0;pointer-events:none}
   #countdown{background:#02060d}
-  #countdown .bg{position:absolute;inset:0;opacity:0;transition:opacity 4s ease}
-  #countdown .bg.on{opacity:1}
+  #countdown .bg{position:absolute;inset:0;opacity:0;display:none;z-index:1}
+  #countdown .bg.show{display:block}
+  #countdown .bg.on{opacity:1;z-index:2;transition:opacity 3s ease}
+  #countdown .bg.prev{opacity:1;z-index:1}
+  #countdown .bg.has-photo{background:#000 !important}
   #countdown .bg .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .bg[data-bg="cabin"]{background:linear-gradient(#02060d 0%, #071426 45%, #0e2240 75%, #16304f 100%)}
   .bg[data-bg="cozy"]{background:#140b07}
@@ -66,7 +69,14 @@
   .cd-wrap .cd-days{text-shadow:0 0 3vw rgba(255,205,130,.28), 0 .3vw 2vw rgba(0,0,0,.75)}
   .cd-time i{color:#f0cf7a}
   .bg.has-photo .art{display:none}
-  .photo{position:absolute;inset:-2%;background-size:cover;background-position:center;animation:kenburns 90s ease-in-out infinite alternate}
+  .photo{position:absolute;inset:-2%;animation:kenburns 90s ease-in-out infinite alternate}
+  .photo > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .steamwrap{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+  .steampuff{position:absolute;left:50%;bottom:0;width:3.2vw;height:3.2vw;margin-left:-1.6vw;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.55) 0%, rgba(255,255,255,.18) 40%, rgba(255,255,255,0) 70%);
+    filter:blur(.5vw);opacity:0;animation:steamrise 7s ease-out infinite}
+  @keyframes steamrise{0%{transform:translate(0,0) scale(.5);opacity:0}25%{opacity:.32}
+    100%{transform:translate(var(--dx,0), -11vw) scale(2.4);opacity:0}}
   @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1%,-1%)}}
   .scrim{background:radial-gradient(ellipse 26% 22% at 92% 8%, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 100%),
     radial-gradient(ellipse 30% 20% at 10% 5%, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 100%),
@@ -1125,8 +1135,27 @@ function pickBackdrop(){
     : list[Math.floor(Date.now() / (CONFIG.backgroundMinutes*60000)) % list.length];
   if (name === currentBg) return;
   currentBg = name;
-  document.querySelectorAll('#countdown .bg').forEach(el => el.classList.toggle('on', el.dataset.bg === name));
+  switchBackdrop(name);
   if (scenes[cur] === 'countdown') sc.style.opacity = isSnowy(name) ? 1 : 0;
+}
+let switchToken = 0;
+async function switchBackdrop(name){
+  const token = ++switchToken;
+  const next = document.querySelector(`#countdown .bg[data-bg="${name}"]`);
+  const prev = document.querySelector('#countdown .bg.on');
+  if (!next || next === prev) return;
+  next.classList.remove('prev'); next.classList.add('show');
+  const img = next.querySelector('.photo img');
+  if (img){ try { await img.decode(); } catch(e){} }        // never fade in a half-loaded photo
+  if (token !== switchToken) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (prev){ prev.classList.remove('on'); prev.classList.add('prev'); }
+    next.classList.add('on');
+    setTimeout(() => {
+      if (token !== switchToken || !prev) return;
+      prev.classList.remove('prev', 'show');                // stop drawing the old scene
+    }, 3400);
+  }));
 }
 /* ---------- Photo backdrops ----------
    Put a photo at images/<name>.jpg (e.g. images/barn.jpg) and it replaces the
@@ -1158,9 +1187,10 @@ function photoLayer(name){
     const c = sp.color || '#ffb257', sz = sp.size || 6;
     if (sp.type === 'flicker') sp_ += `<div class="spot light" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz}vw;background:radial-gradient(circle, ${c}cc 0%, ${c}44 35%, ${c}00 70%)"></div>`;
     if (sp.type === 'twinkle') sp_ += `<div class="spot bulb" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz}vw;filter:blur(.3vw);background:radial-gradient(circle, ${c} 0%, ${c}88 35%, ${c}00 70%);animation-delay:-${(i*0.73)%5}s"></div>`;
-    if (sp.type === 'steam') sp_ += `<svg class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz*2}vw" viewBox="0 0 100 200">${[0,1,2].map(k=>`<path class="steam" style="animation-delay:-${k*1.4}s" d="M${30+k*20} 190 c -18 -30, 18 -50, 0 -80 c -14 -24, 14 -40, 0 -66" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`).join('')}</svg>`;
+    if (sp.type === 'steam') sp_ += `<div class="steamwrap" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz*2.2}vw">${
+      [0,1,2,3,4].map(k=>`<div class="steampuff" style="animation-delay:-${(k*1.4).toFixed(1)}s;--dx:${['-1.2vw','.8vw','-.4vw','1.4vw','-.9vw'][k]}"></div>`).join('')}</div>`;
   });
-  h += `<div class="photo" style="background-image:url('images/${name}.jpg')">${sp_}</div>`;
+  h += `<div class="photo"><img src="images/${name}.jpg" alt="" decoding="async">${sp_}</div>`;
   if (fx.fire) h += `<div class="layer light firelight"></div>`;
   if (fx.frost) h += buildFrosty(true);
   h += `<div class="layer scrim"></div>`;
@@ -1180,8 +1210,9 @@ function buildBackdrops(){
     const probe = new Image();
     probe.onload = () => {
       hasPhoto[name] = true;
-      el.appendChild(photoLayer(name));
-      el.classList.add('has-photo');
+      const layer = photoLayer(name), img = layer.querySelector('img');
+      const attach = () => { el.appendChild(layer); el.classList.add('has-photo'); };
+      if (img.decode) img.decode().then(attach, attach); else attach();
       if (currentBg === name && scenes[cur] === 'countdown') sc.style.opacity = isSnowy(name) ? 1 : 0;
     };
     probe.src = `images/${name}.jpg`;
