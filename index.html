@@ -55,6 +55,10 @@
   .bg[data-bg="frosty"]{background:radial-gradient(ellipse at 50% 70%, #1a1420 0%, #07060a 80%)}
   .bg[data-bg="cocoa"]{background:radial-gradient(ellipse 70% 60% at 60% 60%, #2c170b 0%, #120904 60%, #060302 100%)}
   .bg .photo-wrap{position:absolute;inset:0;overflow:hidden}
+  .nowplaying{position:fixed;left:3vw;bottom:2.4vw;z-index:10;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.35vw;color:#f3e6c8;
+    text-shadow:0 0 .6vw rgba(0,0,0,.9);opacity:0;transform:translateY(.6vw);transition:opacity 1.5s ease, transform 1.5s ease;pointer-events:none}
+  .nowplaying.show{opacity:.9;transform:none}
+  .nowplaying b{font-family:'Inter',sans-serif;font-style:normal;font-weight:400;font-size:.75vw;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-right:.8vw}
   .cd-wrap .cd-label, .cd-wrap .cd-time, .cd-wrap .eyebrow{text-shadow:0 0 .6vw rgba(0,0,0,.9), 0 0 1.6vw rgba(0,0,0,.7)}
   .cd-wrap .cd-days{text-shadow:0 0 3vw rgba(255,205,130,.28), 0 .3vw 2vw rgba(0,0,0,.75)}
   .cd-time i{color:#f0cf7a}
@@ -221,6 +225,8 @@
 </section>
 
 <div class="dots" id="dots"></div>
+<div class="nowplaying" id="nowplaying"></div>
+<script src="music/playlist.js" onerror="window.PLAYLIST=window.PLAYLIST||[]"></script>
 
 <script>
 /* =====================================================================
@@ -240,6 +246,14 @@ const CONFIG = {
   photoSeconds: 8,
   snowflakes: 160,                                  // lower this (e.g. 80) on an older Pi
   fireParticles: 220,                               // lower this (e.g. 120) on an older Pi
+  music: {
+    enabled: true,
+    volume: 0.45,             // 0–1
+    shuffle: true,
+    fadeSeconds: 3,           // fade in/out between songs
+    quietHours: [22, 7],      // no music from 10pm until 7am; set to null to always play
+    showNowPlaying: true,     // little "now playing" note when a song starts
+  },
 };
 
 /* Advent & Christmas verses — World English Bible (public domain).
@@ -1261,7 +1275,67 @@ function nextPhoto(){
 }
 
 // Keyboard: ← → to switch scenes, P to pause rotation
+/* =====================================================================
+   Music — shuffles the songs listed in music/playlist.js
+   ===================================================================== */
+const Music = (() => {
+  const M = CONFIG.music || {}, audio = new Audio();
+  audio.preload = 'auto';
+  let order = [], idx = -1, fadeTimer = null, npTimer = null, quiet = false, muted = false;
+  const list = () => (window.PLAYLIST || []).filter(Boolean);
+  const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const nice = f => decodeURIComponent(f.split('/').pop()).replace(/\.[a-z0-9]+$/i,'').replace(/^\d+[\s._-]+/,'').replace(/[_]+/g,' ').trim();
+  const target = () => (muted || quiet) ? 0 : (M.volume ?? .45);
+  function fadeTo(v, secs, done){
+    clearInterval(fadeTimer);
+    const start = audio.volume, steps = Math.max(1, Math.round((secs||0)*20)); let k = 0;
+    fadeTimer = setInterval(()=>{ k++; audio.volume = Math.min(1, Math.max(0, start + (v-start)*k/steps));
+      if (k >= steps){ clearInterval(fadeTimer); done && done(); } }, 50);
+  }
+  function showNP(name){
+    if (!M.showNowPlaying) return;
+    const el = $('nowplaying'); el.innerHTML = `<b>Now playing</b>${name}`; el.classList.add('show');
+    clearTimeout(npTimer); npTimer = setTimeout(()=>el.classList.remove('show'), 9000);
+  }
+  function next(){
+    const l = list(); if (!l.length) return;
+    if (!order.length || idx >= order.length-1){ order = M.shuffle === false ? l.slice() : shuffle(l.slice()); idx = -1; }
+    idx++;
+    const src = order[idx];
+    audio.src = src.includes('/') ? src : 'music/' + encodeURIComponent(src);
+    audio.volume = 0;
+    audio.play().then(()=>{ fadeTo(target(), M.fadeSeconds); if (!quiet && !muted) showNP(nice(src)); })
+      .catch(()=>{ /* autoplay blocked — retry on the next key press */ });
+  }
+  function skip(){ fadeTo(0, 1, next); }
+  function checkQuiet(){
+    const q = M.quietHours; if (!q){ quiet = false; return; }
+    const h = new Date().getHours(), [a,b] = q;
+    const now = a > b ? (h >= a || h < b) : (h >= a && h < b);
+    if (now === quiet) return;
+    quiet = now;
+    if (quiet) fadeTo(0, 4, ()=>audio.pause());
+    else { if (audio.src && audio.paused) audio.play().catch(()=>{}); fadeTo(target(), 4); }
+  }
+  audio.addEventListener('ended', next);
+  audio.addEventListener('error', ()=> setTimeout(next, 1000));   // skip unreadable files
+  // start fading out a few seconds before the end of each song
+  audio.addEventListener('timeupdate', ()=>{
+    if (audio.duration && audio.duration - audio.currentTime < (M.fadeSeconds||0) && !audio._fading){ audio._fading = true; fadeTo(0, M.fadeSeconds); }
+  });
+  audio.addEventListener('play', ()=> audio._fading = false);
+  return {
+    start(){ if (M.enabled === false || !list().length) return; checkQuiet(); setInterval(checkQuiet, 60*1000); next(); },
+    toggleMute(){ muted = !muted; fadeTo(target(), .8); if (!muted && audio.paused && !quiet) audio.play().catch(()=>{}); },
+    skip,
+    kick(){ if (audio.paused && !quiet && list().length) (audio.src ? audio.play().then(()=>fadeTo(target(),M.fadeSeconds)).catch(()=>{}) : next()); },
+  };
+})();
+
 addEventListener('keydown', e => {
+  Music.kick();
+  if (e.key.toLowerCase()==='m') Music.toggleMute();
+  if (e.key.toLowerCase()==='n') Music.skip();
   if (e.key==='ArrowRight') show(cur+1);
   if (e.key==='ArrowLeft')  show(cur-1);
   if (e.key.toLowerCase()==='p'){ paused = !paused; show(cur); }
@@ -1286,6 +1360,7 @@ setInterval(loadWeather, 30*60*1000);
 setInterval(()=>{ const n=new Date(); if(n.getHours()===3 && n.getMinutes()===0) location.reload(); }, 60*1000);
 show(0);
 pickBackdrop();
+addEventListener('load', ()=> Music.start());
 setInterval(pickBackdrop, 30*1000);
 requestAnimationFrame(frame);
 </script>
