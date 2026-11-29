@@ -21,11 +21,11 @@
 
   /* top bar */
   .topbar{position:fixed;top:2.2vw;left:3vw;right:3vw;display:flex;justify-content:space-between;align-items:flex-start;z-index:10}
-  .family{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.8vw;color:var(--gold);letter-spacing:.05em}
+  .family{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.6vw;font-weight:600;color:var(--gold);letter-spacing:.05em}
   .meta{text-align:right}
-  .clock{font-size:3vw;font-weight:300;letter-spacing:.02em;line-height:1}
-  .date{font-size:1.05vw;color:var(--muted);margin-top:.4vw;text-transform:uppercase;letter-spacing:.2em}
-  .weather{font-size:1.2vw;margin-top:.5vw;color:var(--cream)}
+  .clock{font-size:4.2vw;font-weight:400;letter-spacing:.02em;line-height:1}
+  .date{font-size:1.45vw;color:rgba(246,239,225,.85);margin-top:.4vw;text-transform:uppercase;letter-spacing:.2em}
+  .weather{font-size:1.6vw;margin-top:.5vw;color:var(--cream)}
 
   /* scenes */
   .scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -56,17 +56,21 @@
   .bg[data-bg="frosty"]{background:radial-gradient(ellipse at 50% 70%, #1a1420 0%, #07060a 80%)}
   .bg[data-bg="cocoa"]{background:radial-gradient(ellipse 70% 60% at 60% 60%, #2c170b 0%, #120904 60%, #060302 100%)}
   .bg .photo-wrap{position:absolute;inset:0;overflow:hidden}
-  .nowplaying{position:fixed;left:3vw;bottom:2.4vw;z-index:10;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.35vw;color:#f3e6c8;
+  .nowplaying{position:fixed;left:3vw;bottom:2.4vw;z-index:10;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2vw;color:#f3e6c8;
     text-shadow:0 0 .6vw rgba(0,0,0,.9);opacity:0;transform:translateY(.6vw);transition:opacity 1.5s ease, transform 1.5s ease;pointer-events:none}
   .nowplaying.show{opacity:.9;transform:none}
-  .nowplaying b{font-family:'Inter',sans-serif;font-style:normal;font-weight:400;font-size:.75vw;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-right:.8vw}
+  .nowplaying b{font-family:'Inter',sans-serif;font-style:normal;font-weight:400;font-size:1vw;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-right:.8vw}
+  .cd-wrap .eyebrow{font-size:1.5vw}
+  .topbar .family, .topbar .clock, .topbar .date, .topbar .weather{text-shadow:0 0 .5vw rgba(0,0,0,.95), 0 0 1.4vw rgba(0,0,0,.8), 0 0 3vw rgba(0,0,0,.6)}
   .cd-wrap .cd-label, .cd-wrap .cd-time, .cd-wrap .eyebrow{text-shadow:0 0 .6vw rgba(0,0,0,.9), 0 0 1.6vw rgba(0,0,0,.7)}
   .cd-wrap .cd-days{text-shadow:0 0 3vw rgba(255,205,130,.28), 0 .3vw 2vw rgba(0,0,0,.75)}
   .cd-time i{color:#f0cf7a}
   .bg.has-photo .art{display:none}
   .photo{position:absolute;inset:-2%;background-size:cover;background-position:center;animation:kenburns 90s ease-in-out infinite alternate}
   @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1%,-1%)}}
-  .scrim{background:radial-gradient(ellipse 55% 45% at 50% 36%, rgba(0,0,0,.55) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,0) 100%),
+  .scrim{background:radial-gradient(ellipse 26% 22% at 92% 8%, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 100%),
+    radial-gradient(ellipse 30% 20% at 10% 5%, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 100%),
+    radial-gradient(ellipse 55% 45% at 50% 36%, rgba(0,0,0,.55) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,0) 100%),
     linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,0) 22%)}
   .firelight{background:radial-gradient(ellipse 70% 60% at 50% 85%, rgba(255,140,40,.28), rgba(255,140,40,0) 70%);mix-blend-mode:screen}
   .starlight{background:radial-gradient(circle at 75% 22%, rgba(255,240,200,.18), rgba(255,240,200,0) 40%);mix-blend-mode:screen}
@@ -104,7 +108,7 @@
   .cd-days{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:17vw;line-height:.82;color:#f8eedb;
     text-shadow:0 0 3vw rgba(255,205,130,.28), 0 .4vw 1.5vw rgba(0,0,0,.5);font-variant-numeric:lining-nums}
   .cd-days.word{font-size:9vw;line-height:1.1}
-  .cd-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2.6vw;color:#efe2c6;margin-top:.6vw}
+  .cd-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:3.8vw;font-weight:500;color:#efe2c6;margin-top:.6vw}
   .cd-time{margin-top:1.8vw;font-size:1.55vw;font-weight:300;letter-spacing:.12em;color:#f3ead8;font-variant-numeric:tabular-nums}
   .cd-time i{font-style:normal;font-size:.75vw;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin:0 1.6vw 0 .5vw;vertical-align:.25vw}
   .cd-time i:last-child{margin-right:0}
