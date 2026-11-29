@@ -54,6 +54,16 @@
   .bg[data-bg="train"]{background:linear-gradient(#02060d 0%, #071426 50%, #142a48 100%)}
   .bg[data-bg="frosty"]{background:radial-gradient(ellipse at 50% 70%, #1a1420 0%, #07060a 80%)}
   .bg[data-bg="cocoa"]{background:radial-gradient(ellipse 70% 60% at 60% 60%, #2c170b 0%, #120904 60%, #060302 100%)}
+  .bg .photo-wrap{position:absolute;inset:0;overflow:hidden}
+  .bg.has-photo .art{display:none}
+  .photo{position:absolute;inset:-2%;background-size:cover;background-position:center;animation:kenburns 90s ease-in-out infinite alternate}
+  @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1%,-1%)}}
+  .scrim{background:radial-gradient(ellipse 55% 45% at 50% 36%, rgba(0,0,0,.55) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,0) 100%),
+    linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,0) 22%)}
+  .firelight{background:radial-gradient(ellipse 70% 60% at 50% 85%, rgba(255,140,40,.28), rgba(255,140,40,0) 70%);mix-blend-mode:screen}
+  .starlight{background:radial-gradient(circle at 75% 22%, rgba(255,240,200,.18), rgba(255,240,200,0) 40%);mix-blend-mode:screen}
+  .spot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen}
+  svg.spot{border-radius:0;transform:translate(-50%,-100%);mix-blend-mode:normal}
   .train{animation:train 60s linear infinite}
   @keyframes train{0%{transform:translateX(-900px)}55%{transform:translateX(2000px)}100%{transform:translateX(2000px)}}
   .puff{transform-box:fill-box;transform-origin:50% 50%;animation:puff 4.2s ease-out infinite;opacity:0}
@@ -156,12 +166,12 @@
 
 <!-- SCENE: Countdown -->
 <section class="scene" id="countdown">
-  <div class="bg" data-bg="cabin">
+  <div class="bg" data-bg="cabin"><div class="art">
     <div id="cd-stars"></div>
     <div class="moon"></div>
     <svg id="cd-land" viewBox="0 0 1920 560" preserveAspectRatio="xMidYMax slice"></svg>
     <div id="cd-bokeh"></div>
-  </div>
+  </div></div>
   <div class="cd-wrap">
     <div class="eyebrow" id="cd-eyebrow">The countdown</div>
     <div class="cd-days" id="cd-d">0</div>
@@ -989,7 +999,7 @@ function buildTrain(){
 }
 
 /* ---------- Frosty window ---------- */
-function buildFrosty(){
+function buildFrosty(photo=false){
   let seed = 23; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   let bk = '';
   for (let i=0;i<46;i++){ const c = WARM[Math.floor(rnd()*WARM.length)], sz = 3 + rnd()*7;
@@ -1018,6 +1028,7 @@ function buildFrosty(){
   };
   let g = `<defs><radialGradient id="fHaze"><stop offset="0" stop-color="#dfe9f7" stop-opacity=".42"/><stop offset=".6" stop-color="#dfe9f7" stop-opacity=".14"/><stop offset="1" stop-color="#dfe9f7" stop-opacity="0"/></radialGradient></defs>`;
   g += cornerFrost(35, 1030, 1, -1) + cornerFrost(1885, 1030, -1, -1) + cornerFrost(35, 35, 1, 1, 12, .3) + cornerFrost(1885, 35, -1, 1, 12, .3);
+  if (photo) return svgWrap(g);
   // window frame
   g += `<rect x="0" y="0" width="1920" height="1080" fill="none" stroke="#1a0f08" stroke-width="70"/>
     <rect x="626" y="0" width="26" height="1080" fill="#1a0f08"/><rect x="1268" y="0" width="26" height="1080" fill="#1a0f08"/><rect x="0" y="730" width="1920" height="24" fill="#1a0f08"/>
@@ -1090,14 +1101,65 @@ function pickBackdrop(){
   if (name === currentBg) return;
   currentBg = name;
   document.querySelectorAll('#countdown .bg').forEach(el => el.classList.toggle('on', el.dataset.bg === name));
-  if (scenes[cur] === 'countdown') sc.style.opacity = SNOWY[name] ? 1 : 0;
+  if (scenes[cur] === 'countdown') sc.style.opacity = isSnowy(name) ? 1 : 0;
 }
+/* ---------- Photo backdrops ----------
+   Put a photo at images/<name>.jpg (e.g. images/barn.jpg) and it replaces the
+   drawn scene automatically. Effects layered on top of each photo are set here.
+   spots: x/y are % of the screen, size in vw.
+     flicker = warm light that flickers (fire, candles, lamps)
+     twinkle = a small light that slowly twinkles
+     steam   = rising steam wisps                                            */
+const PHOTO_FX = {
+  cabin:      { snow:true,  spots:[] },
+  cozy:       { fire:true,  spots:[] },
+  wisemen:    { starGlow:true, spots:[] },
+  nativity:   { starGlow:true, spots:[] },
+  shepherds:  { starGlow:true, spots:[] },
+  mainstreet: { snow:true,  spots:[] },
+  barn:       { snow:true,  spots:[] },
+  train:      { snow:true,  spots:[] },
+  frosty:     { frost:true, spots:[] },
+  cocoa:      { fire:true,  spots:[] },
+};
+const hasPhoto = {};
+function isSnowy(name){ return hasPhoto[name] ? !!(PHOTO_FX[name]||{}).snow : !!SNOWY[name]; }
+
+function photoLayer(name){
+  const fx = PHOTO_FX[name] || {}, wrap = document.createElement('div');
+  wrap.className = 'photo-wrap';
+  let h = `<div class="photo" style="background-image:url('images/${name}.jpg')"></div>`;
+  if (fx.fire) h += `<div class="layer light firelight"></div>`;
+  if (fx.starGlow) h += `<div class="layer light starlight"></div>`;
+  if (fx.frost) h += buildFrosty(true);
+  (fx.spots||[]).forEach((sp,i) => {
+    const c = sp.color || '#ffb257', sz = sp.size || 6;
+    if (sp.type === 'flicker') h += `<div class="spot light" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz}vw;background:radial-gradient(circle, ${c}cc 0%, ${c}44 35%, ${c}00 70%)"></div>`;
+    if (sp.type === 'twinkle') h += `<div class="spot bulb" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz}vw;filter:blur(.3vw);background:radial-gradient(circle, ${c} 0%, ${c}88 35%, ${c}00 70%);animation-delay:-${(i*0.73)%5}s"></div>`;
+    if (sp.type === 'steam') h += `<svg class="spot" style="left:${sp.x}%;top:${sp.y}%;width:${sz}vw;height:${sz*2}vw" viewBox="0 0 100 200">${[0,1,2].map(k=>`<path class="steam" style="animation-delay:-${k*1.4}s" d="M${30+k*20} 190 c -18 -30, 18 -50, 0 -80 c -14 -24, 14 -40, 0 -66" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`).join('')}</svg>`;
+  });
+  h += `<div class="layer scrim"></div>`;
+  wrap.innerHTML = h;
+  return wrap;
+}
+
 function buildBackdrops(){
   for (const [name, fn] of Object.entries(BACKDROPS)){
-    if (!fn) continue;
-    const el = document.createElement('div');
-    el.className = 'bg'; el.dataset.bg = name; el.innerHTML = fn();
-    $('countdown').insertBefore(el, $('countdown').querySelector('.cd-wrap'));
+    let el = document.querySelector(`#countdown .bg[data-bg="${name}"]`);
+    if (!el){
+      el = document.createElement('div');
+      el.className = 'bg'; el.dataset.bg = name; el.innerHTML = `<div class="art">${fn()}</div>`;
+      $('countdown').insertBefore(el, $('countdown').querySelector('.cd-wrap'));
+    }
+    // try the photo; if it loads, it takes over from the drawn scene
+    const probe = new Image();
+    probe.onload = () => {
+      hasPhoto[name] = true;
+      el.appendChild(photoLayer(name));
+      el.classList.add('has-photo');
+      if (currentBg === name && scenes[cur] === 'countdown') sc.style.opacity = isSnowy(name) ? 1 : 0;
+    };
+    probe.src = `images/${name}.jpg`;
   }
 }
 
@@ -1181,7 +1243,7 @@ function show(i){
   document.querySelectorAll('.scene').forEach(el => el.classList.toggle('active', el.id === scenes[cur]));
   [...$('dots').children].forEach((d,k)=>d.classList.toggle('on', k===cur));
   $('glowWrap').style.opacity = scenes[cur]==='fireplace' ? 1 : 0;
-  sc.style.opacity = scenes[cur]==='advent' ? 0 : (scenes[cur]==='countdown' && currentBg && !SNOWY[currentBg]) ? 0 : 1;
+  sc.style.opacity = scenes[cur]==='advent' ? 0 : (scenes[cur]==='countdown' && currentBg && !isSnowy(currentBg)) ? 0 : 1;
   if (scenes[cur]==='fireplace') sizeFire();
   if (scenes[cur]==='advent') renderAdvent();
   clearInterval(photoTimer);
