@@ -8,6 +8,10 @@ BROWSER="$(command -v chromium || command -v chromium-browser)"
 if command -v wtype >/dev/null; then
   ( for t in 20 60; do sleep $t; wtype -M alt -M logo h -m alt -m logo; done ) &
 fi
-exec "$BROWSER" --kiosk --noerrdialogs --disable-infobars --incognito \
+# if Chromium ever crashes or is closed, start it again
+while true; do
+  "$BROWSER" --kiosk --noerrdialogs --disable-infobars --incognito \
   --password-store=basic --autoplay-policy=no-user-gesture-required \
   --check-for-update-interval=31536000 "file://$DIR/index.html"
+  sleep 5
+done
